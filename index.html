@@ -3,1345 +3,903 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ortamokulum | 5-8. Sınıf Ücretsiz Eğitim, Video, Oyun ve MEB Kitap Platformu</title>
+    <title>Ortamokulum | Bireysel Öğrenme ve Sınav Hazırlık Platformu (5-8. Sınıf)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Nunito', sans-serif; background-color: #f1f5f9; }
-        .card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 15px 25px -5px rgba(79, 70, 229, 0.15); }
-        .glass-nav { background: rgba(67, 56, 202, 0.95); backdrop-filter: blur(10px); }
-        @keyframes pop { 0% { transform: scale(0.95); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
-        .animate-pop { animation: pop 0.3s ease-out; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .sidebar-btn.active { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.25); }
+        .card-hover { transition: all 0.2s ease; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.08); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.25s ease-out; }
     </style>
 </head>
-<body class="text-slate-800 flex flex-col min-h-screen">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Üst Menü (Navbar) -->
-    <nav class="glass-nav text-white shadow-xl sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
-                <div class="bg-amber-400 text-indigo-950 w-11 h-11 rounded-2xl flex items-center justify-center text-2xl font-black shadow-md">🎓</div>
+    <!-- Üst Kurumsal Menü -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainView('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">O</div>
                 <div>
-                    <h1 class="text-2xl font-black tracking-tight leading-none">Ortamokulum</h1>
-                    <p class="text-xs text-indigo-200 font-semibold mt-0.5">5-8. Sınıf Tamamen Ücretsiz Eğitim</p>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">Ortamokulum</h1>
+                    <p class="text-[11px] font-semibold text-indigo-600 mt-0.5">Bireysel Öğrenme ve Sınav Hazırlık Platformu</p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 md:gap-4 text-sm font-bold">
-                <button onclick="goHome()" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">🏠 Ana Sayfa</button>
-                <button onclick="openToolModal('lgs')" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">🧮 LGS Puan Hesapla</button>
-                <button onclick="openToolModal('pomodoro')" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">⏱️ Çalışma Sayacı</button>
-                <div class="bg-indigo-900/80 border border-indigo-400/30 px-4 py-1.5 rounded-full flex items-center gap-2">
-                    <span>⭐ Puan:</span>
-                    <span id="global-score" class="text-amber-300 font-black text-base">0</span>
-                </div>
+            <!-- Sınıf Hızlı Seçici -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs font-bold text-slate-500 px-2 hidden sm:inline">Sınıf:</span>
+                <button onclick="changeGlobalGrade(5)" id="g-pill-5" class="g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition">5. Sınıf</button>
+                <button onclick="changeGlobalGrade(6)" id="g-pill-6" class="g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition">6. Sınıf</button>
+                <button onclick="changeGlobalGrade(7)" id="g-pill-7" class="g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition">7. Sınıf</button>
+                <button onclick="changeGlobalGrade(8)" id="g-pill-8" class="g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition">8. Sınıf (LGS)</button>
             </div>
-        </div>
-    </nav>
 
-    <!-- Karşılama Alanı (Hero) -->
-    <header id="hero-section" class="bg-gradient-to-br from-indigo-700 via-purple-700 to-blue-700 text-white py-12 px-4 relative overflow-hidden">
-        <div class="max-w-5xl mx-auto text-center relative z-10">
-            <div class="inline-flex items-center gap-2 bg-white/15 border border-white/20 text-xs md:text-sm font-extrabold px-4 py-1.5 rounded-full mb-4">
-                <span>🇹🇷 MEB Müfredatına %100 Uyumlu</span>
-                <span>•</span>
-                <span>Videolu Anlatım + 3 Oyun + MEB Kitapları</span>
-            </div>
-            <h2 class="text-3xl md:text-5xl font-black leading-tight mb-4">
-                Ortaokulun En Eğlenceli Dijital Okulu!
-            </h2>
-            <p class="text-base md:text-xl text-indigo-100 max-w-2xl mx-auto mb-8 font-medium">
-                5, 6, 7 ve 8. sınıf tüm derslerin özet ve videolu konu anlatımları, 3 farklı eğitici oyun modu, MEB ders kitapları ve LGS araçları tek çatı altında.
-            </p>
-            <div class="flex flex-wrap justify-center gap-3">
-                <a href="#grade-selector" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-7 py-3.5 rounded-2xl shadow-lg transition text-base">
-                    🚀 Hemen Derse Başla
-                </a>
-                <button onclick="openToolModal('lgs')" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold px-6 py-3.5 rounded-2xl transition text-base">
-                    📊 LGS Net & Puan Hesapla
-                </button>
+            <!-- Öğrenci Puan Özeti -->
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-base">🏆</span>
+                    <span class="text-xs font-extrabold text-amber-900"><span id="header-points">0</span> Puan</span>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- Ana İçerik -->
-    <main class="max-w-7xl mx-auto px-4 py-10 flex-grow w-full">
+    <!-- Ana Gövde (Sol Menü + Sağ Çalışma Alanı) -->
+    <div class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Rozetler ve İlerleme Çubuğu -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-8 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <span class="text-2xl">🏆</span>
-                <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase">Öğrenci Rütben</p>
-                    <p id="student-rank" class="font-extrabold text-indigo-700">Çaylak Kaşif (0 Puan)</p>
+        <!-- Sol Navigasyon Paneli -->
+        <aside class="lg:col-span-3 space-y-2">
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-1.5">
+                <p class="text-[11px] font-extrabold text-slate-400 uppercase px-3 py-1">Öğrenme Modülleri</p>
+                <button onclick="switchMainView('dashboard')" id="nav-dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>🏠</span> Genel Bakış & Karnem
+                </button>
+                <button onclick="switchMainView('lessons')" id="nav-lessons" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>📚</span> Dersler, Videolar & Özetler
+                </button>
+                <button onclick="switchMainView('exams')" id="nav-exams" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>📝</span> Deneme Sınavı Merkezi
+                </button>
+                <button onclick="switchMainView('planner')" id="nav-planner" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>📅</span> Çalışma Planlayıcı
+                </button>
+                <button onclick="switchMainView('games')" id="nav-games" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>🎮</span> Eğitici Oyun Atölyesi
+                </button>
+                <button onclick="switchMainView('tools')" id="nav-tools" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <span>🧮</span> LGS Puan & Pomodoro
+                </button>
+            </div>
+
+            <!-- Günlük Hedef Kartı -->
+            <div class="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-5 text-white shadow-md">
+                <span class="bg-white/20 text-[11px] font-extrabold px-2.5 py-1 rounded-full">Günlük Hedef</span>
+                <h4 class="font-extrabold text-base mt-3">Bugün 20 Soru Çöz!</h4>
+                <p class="text-xs text-indigo-100 mt-1">Düzenli tekrar başarıyı %70 artırır. Deneme sınavları ve testlerle kendini ölç.</p>
+                <button onclick="switchMainView('exams')" class="mt-4 w-full bg-white text-indigo-700 font-extrabold text-xs py-2.5 rounded-xl hover:bg-indigo-50 transition">
+                    Hemen Denemeye Başla →
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sağ Ana İçerik Alanı -->
+        <main class="lg:col-span-9">
+
+            <!-- 1. MODÜL: GENEL BAKIŞ & KARNE -->
+            <section id="view-dashboard" class="main-view space-y-6 animate-fade">
+                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-indigo-50 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full" id="dash-grade-badge">8. Sınıf (LGS) Öğrenci Paneli</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">Hoş Geldin, Başarı Yolculuğun Başlıyor!</h2>
+                        <p class="text-sm text-slate-500 mt-1">Konu özetlerini çalış, videoları izle, deneme sınavlarını çöz ve gelişim karneni takip et.</p>
+                    </div>
+                    <button onclick="switchMainView('lessons')" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-3 rounded-xl text-sm shadow transition">
+                        Derslere Git →
+                    </button>
                 </div>
-            </div>
-            <div class="flex flex-wrap gap-2 text-xs font-bold">
-                <span id="badge-1" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-400">🥉 İlk Adım (10 Puan)</span>
-                <span id="badge-2" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-400">🥈 Bilgi Avcısı (50 Puan)</span>
-                <span id="badge-3" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-400">🥇 Okul Birincisi (100 Puan)</span>
-            </div>
-        </div>
 
-        <!-- 1. Sınıf Seçimi -->
-        <section id="grade-selector">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-2xl font-black text-slate-800 flex items-center gap-3">
-                    <span class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg">1</span>
-                    Sınıfını Seç
-                </h3>
-                <span class="text-xs font-bold text-slate-500 hidden sm:inline">Tüm sınıflar ve içerikler ücretsizdir</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <button onclick="selectGrade(5)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-transparent hover:border-emerald-500 card-hover text-left group">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl font-black group-hover:scale-110 transition">5</div>
-                        <span class="bg-emerald-50 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full">6 Ders</span>
+                <!-- İstatistik Kartları (Performans Karnesi) -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400">Çözülen Soru</p>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-total-q">0</p>
+                        <span class="text-[11px] font-bold text-indigo-600">Tüm Dersler</span>
                     </div>
-                    <h4 class="text-xl font-black text-slate-800">5. Sınıf</h4>
-                    <p class="text-sm text-slate-500 mt-1">Ortaokula güçlü başlangıç, videolu dersler ve oyunlar.</p>
-                </button>
-
-                <button onclick="selectGrade(6)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-transparent hover:border-sky-500 card-hover text-left group">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-14 h-14 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-3xl font-black group-hover:scale-110 transition">6</div>
-                        <span class="bg-sky-50 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full">6 Ders</span>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400">Doğru Sayısı</p>
+                        <p class="text-2xl font-extrabold text-emerald-600 mt-1" id="stat-correct-q">0</p>
+                        <span class="text-[11px] font-bold text-emerald-600">Başarılı Cevap</span>
                     </div>
-                    <h4 class="text-xl font-black text-slate-800">6. Sınıf</h4>
-                    <p class="text-sm text-slate-500 mt-1">Yeni nesil sorulara geçiş, videolar ve konu anlatımları.</p>
-                </button>
-
-                <button onclick="selectGrade(7)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-transparent hover:border-amber-500 card-hover text-left group">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-3xl font-black group-hover:scale-110 transition">7</div>
-                        <span class="bg-amber-50 text-amber-700 text-xs font-extrabold px-3 py-1 rounded-full">6 Ders</span>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400">Başarı Oranı</p>
+                        <p class="text-2xl font-extrabold text-amber-600 mt-1" id="stat-accuracy">%0</p>
+                        <span class="text-[11px] font-bold text-slate-500">Genel Ortalama</span>
                     </div>
-                    <h4 class="text-xl font-black text-slate-800">7. Sınıf</h4>
-                    <p class="text-sm text-slate-500 mt-1">LGS temellerini sağlamlaştıran ünite özetleri ve videolar.</p>
-                </button>
-
-                <button onclick="selectGrade(8)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-transparent hover:border-rose-500 card-hover text-left group">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-3xl font-black group-hover:scale-110 transition">8</div>
-                        <span class="bg-rose-50 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full">LGS Özel</span>
-                    </div>
-                    <h4 class="text-xl font-black text-slate-800">8. Sınıf (LGS)</h4>
-                    <p class="text-sm text-slate-500 mt-1">LGS kampı, videolu dersler, hız oyunları ve MEB kitapları.</p>
-                </button>
-            </div>
-        </section>
-
-        <!-- 2. Ders Seçimi -->
-        <section id="subjects-section" class="hidden mt-12 animate-pop">
-            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
-                <h3 class="text-2xl font-black text-slate-800 flex items-center gap-3">
-                    <span class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg">2</span>
-                    <span id="selected-grade-label">5. Sınıf</span> Dersleri
-                </h3>
-                <button onclick="goHome()" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                    ← Sınıf Değiştir
-                </button>
-            </div>
-
-            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Ders Kartları JS ile Doldurulur -->
-            </div>
-        </section>
-
-        <!-- 3. Ders Detay & Çalışma Merkezi -->
-        <section id="lesson-workspace" class="hidden mt-10 bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden animate-pop">
-            <!-- Üst Başlık Bandı -->
-            <div class="bg-slate-900 text-white p-6 md:p-8 flex flex-wrap justify-between items-center gap-4">
-                <div>
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1">
-                        <span id="ws-grade">5. Sınıf</span>
-                        <span>•</span>
-                        <span>MEB Müfredatı</span>
-                    </div>
-                    <h3 id="ws-subject" class="text-2xl md:text-4xl font-black">Matematik</h3>
-                </div>
-                <button onclick="backToSubjects()" class="bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-2.5 rounded-xl transition text-sm">
-                    ← Ders Listesine Dön
-                </button>
-            </div>
-
-            <!-- Ana Çalışma Sekmeleri -->
-            <div class="bg-slate-50 border-b border-slate-200 px-6 py-3 flex flex-wrap gap-2">
-                <button onclick="setWorkspaceTab('konu')" id="btn-tab-konu" class="ws-tab bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-sm transition shadow-sm">
-                    📖 Konu Anlatımları
-                </button>
-                <button onclick="setWorkspaceTab('video')" id="btn-tab-video" class="ws-tab bg-rose-50 text-rose-700 hover:bg-rose-100 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-rose-200 transition">
-                    🎥 Videolu Anlatım
-                </button>
-                <button onclick="setWorkspaceTab('oyun-test')" id="btn-tab-oyun-test" class="ws-tab bg-white text-slate-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-slate-200 transition">
-                    🎯 Oyun 1: Bilgi Yarışması
-                </button>
-                <button onclick="setWorkspaceTab('oyun-eslestir')" id="btn-tab-oyun-eslestir" class="ws-tab bg-white text-slate-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-slate-200 transition">
-                    🧩 Oyun 2: Eşleştirme
-                </button>
-                <button onclick="setWorkspaceTab('oyun-dy')" id="btn-tab-oyun-dy" class="ws-tab bg-white text-slate-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-slate-200 transition">
-                    ⚡ Oyun 3: Doğru / Yanlış
-                </button>
-                <button onclick="setWorkspaceTab('kitap')" id="btn-tab-kitap" class="ws-tab bg-emerald-50 text-emerald-800 hover:bg-emerald-100 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-emerald-200 transition">
-                    📚 MEB Ders Kitabı
-                </button>
-            </div>
-
-            <!-- İçerik Alanları -->
-            <div class="p-6 md:p-8">
-
-                <!-- SEKME 1: KONU ANLATIMLARI -->
-                <div id="panel-konu" class="ws-panel">
-                    <div class="mb-6">
-                        <p class="text-xs font-extrabold text-slate-400 uppercase mb-2">Ünite Seçin:</p>
-                        <div id="unit-buttons" class="flex flex-wrap gap-2"></div>
-                    </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-6 md:p-8 border border-slate-200">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <span class="bg-indigo-100 text-indigo-700 text-xs font-black px-3 py-1 rounded-full" id="unit-badge">1. Ünite</span>
-                            <button onclick="setWorkspaceTab('video')" class="text-xs font-extrabold text-rose-600 hover:underline flex items-center gap-1">
-                                <span>▶️</span> Bu Konunun Videosunu İzle
-                            </button>
-                        </div>
-                        <h4 id="unit-title" class="text-2xl font-black text-slate-800 mt-3 mb-4">Ünite Başlığı</h4>
-                        <div id="unit-content" class="text-slate-700 space-y-4 leading-relaxed text-base"></div>
-
-                        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-2xl">
-                                <h5 class="font-black text-amber-900 text-sm">💡 Altın Kural / Sınav İpucu</h5>
-                                <p id="unit-tip" class="text-sm text-amber-800 mt-1">İpucu metni</p>
-                            </div>
-                            <div class="bg-sky-50 border-l-4 border-sky-400 p-4 rounded-r-2xl">
-                                <h5 class="font-black text-sky-900 text-sm">✍️ Çözümlü Örnek</h5>
-                                <p id="unit-example" class="text-sm text-sky-800 mt-1">Örnek soru ve çözümü</p>
-                            </div>
-                        </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400">Tamamlanan Plan</p>
+                        <p class="text-2xl font-extrabold text-purple-600 mt-1" id="stat-plans">0</p>
+                        <span class="text-[11px] font-bold text-purple-600">Haftalık Görev</span>
                     </div>
                 </div>
 
-                <!-- SEKME 2: VİDEOLU KONU ANLATIMI (HATASIZ VE OKUL AĞI UYUMLU) -->
-                <div id="panel-video" class="ws-panel hidden">
-                    <div class="max-w-4xl mx-auto">
-                        <div class="rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 md:p-12 text-center border border-indigo-800">
-                            <span class="bg-rose-600 text-white text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider">🎥 Video Ders Salonu</span>
-                            <div class="w-20 h-20 mx-auto mt-6 mb-4 bg-rose-600/20 border-2 border-rose-500 rounded-full flex items-center justify-center text-4xl">
-                                ▶️
-                            </div>
-                            <h4 id="video-title" class="text-2xl md:text-3xl font-black mb-2">7. Sınıf Matematik - Tam Sayılarla İşlemler</h4>
-                            <p class="text-indigo-200 text-sm md:text-base max-w-xl mx-auto mb-8">
-                                Okul interneti (MEB/Fatih ağı) ve telif kurallarıyla %100 uyumlu olarak seçtiğin konunun anlatım videolarını aşağıdaki resmi kanallardan anında izleyebilirsin:
-                            </p>
+                <!-- Hızlı Erişim Kartları -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div onclick="switchMainView('lessons')" class="bg-white p-6 rounded-2xl border border-slate-200/80 card-hover cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4">📖</div>
+                        <h3 class="font-extrabold text-lg text-slate-900">Konu Özetleri & Videolar</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Her ünite için sadeleştirilmiş konu özetleri, altın kurallar ve sayfa içi ders videoları.</p>
+                    </div>
+                    <div onclick="switchMainView('exams')" class="bg-white p-6 rounded-2xl border border-slate-200/80 card-hover cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mb-4">⏱️</div>
+                        <h3 class="font-extrabold text-lg text-slate-900">Süreli Deneme Sınavları</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Gerçek sınav süresine uygun deneme testleri ve sınav sonu konu eksik analizi.</p>
+                    </div>
+                    <div onclick="switchMainView('planner')" class="bg-white p-6 rounded-2xl border border-slate-200/80 card-hover cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-4">📅</div>
+                        <h3 class="font-extrabold text-lg text-slate-900">Akıllı Çalışma Programı</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Hedefine uygun haftalık ders programını oluştur, tamamladıkça işaretle.</p>
+                    </div>
+                </div>
+            </section>
 
-                            <div class="flex flex-wrap justify-center gap-4">
-                                <a id="youtube-search-link" href="https://www.youtube.com" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white font-black px-7 py-4 rounded-2xl shadow-lg transition flex items-center gap-2 text-base">
-                                    <span>🎬</span> YouTube'da Konu Anlatımını İzle
-                                </a>
-                                <a href="https://www.eba.gov.tr/" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-7 py-4 rounded-2xl shadow-lg transition flex items-center gap-2 text-base">
-                                    <span>🇹🇷</span> EBA Ders Videolarını Aç
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-3 text-sm">
-                            <p class="text-slate-600 font-semibold">🌟 Videoyu izledikten sonra puanını almayı unutma!</p>
-                            <button onclick="addScore(5); alert('Harika! Video izleme bonusu: +5 Puan eklendi!')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl transition shadow-sm">
-                                ⭐ Dersi İzledim (+5 Puan Al)
-                            </button>
-                        </div>
+            <!-- 2. MODÜL: DERSLER, VİDEOLAR & ÖZETLER -->
+            <section id="view-lessons" class="main-view hidden space-y-6 animate-fade">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900" id="lessons-title">8. Sınıf Dersleri</h2>
+                        <p class="text-xs text-slate-500">Çalışmak istediğin dersi seçerek konu özetine, videolara ve kazanım testine ulaş.</p>
                     </div>
                 </div>
 
-                <!-- SEKME 3: OYUN 1 - BİLGİ YARIŞMASI -->
-                <div id="panel-oyun-test" class="ws-panel hidden">
-                    <div class="max-w-2xl mx-auto bg-indigo-50/70 p-6 md:p-8 rounded-3xl border border-indigo-100">
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="bg-indigo-600 text-white text-xs font-black px-3 py-1.5 rounded-full">🎯 Çoktan Seçmeli Test</span>
-                            <span class="text-sm font-extrabold text-indigo-900">Soru: <span id="quiz-progress">1/3</span></span>
+                <!-- Ders Kartları Grid -->
+                <div id="subjects-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+                <!-- Ders Çalışma Alanı (Seçilince Açılır) -->
+                <div id="active-lesson-box" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mt-6">
+                    <div class="bg-slate-900 text-white p-6 flex flex-wrap justify-between items-center gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-300 uppercase" id="al-grade">8. Sınıf</span>
+                            <h3 class="text-2xl font-extrabold" id="al-subject">Matematik</h3>
                         </div>
-                        <div class="bg-white p-6 rounded-2xl shadow-sm mb-6 border border-indigo-50">
-                            <p id="quiz-q" class="text-lg md:text-xl font-extrabold text-slate-800">Soru metni</p>
-                        </div>
-                        <div id="quiz-opts" class="grid grid-cols-1 gap-3"></div>
-                        <div id="quiz-msg" class="mt-4 text-center font-extrabold text-base min-h-[24px]"></div>
-                        <div class="mt-6 text-center">
-                            <button onclick="nextQuizQuestion()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
-                                Sonraki Soruya Geç →
-                            </button>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchLessonSubTab('ozet')" id="lsub-ozet" class="lsub-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">📖 Konu Özeti</button>
+                            <button onclick="switchLessonSubTab('video')" id="lsub-video" class="lsub-btn bg-white/10 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🎥 Video Ders</button>
+                            <button onclick="switchLessonSubTab('test')" id="lsub-test" class="lsub-btn bg-white/10 text-white px-4 py-2 rounded-xl text-xs font-extrabold">✍️ Kazanım Testi</button>
                         </div>
                     </div>
-                </div>
 
-                <!-- SEKME 4: OYUN 2 - KAVRAM EŞLEŞTİRME -->
-                <div id="panel-oyun-eslestir" class="ws-panel hidden">
-                    <div class="max-w-3xl mx-auto">
-                        <div class="text-center mb-6">
-                            <span class="bg-purple-100 text-purple-700 text-xs font-black px-3 py-1 rounded-full">🧩 Hafıza & Kavram Oyunu</span>
-                            <h4 class="text-xl font-black text-slate-800 mt-2">Soldaki Kavramı Sağdaki Doğru Açıklamayla Eşleştir!</h4>
-                            <p class="text-sm text-slate-500">Önce sol taraftan bir kavram seç, sonra sağ taraftan karşılığını tıkla.</p>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div id="match-left" class="space-y-3"></div>
-                            <div id="match-right" class="space-y-3"></div>
-                        </div>
-                        <div id="match-status" class="mt-6 text-center font-black text-lg text-emerald-600"></div>
-                        <div class="mt-4 text-center">
-                            <button onclick="initMatchGame()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">🔄 Oyunu Yeniden Başlat</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SEKME 5: OYUN 3 - DOĞRU / YANLIŞ MARATONU -->
-                <div id="panel-oyun-dy" class="ws-panel hidden">
-                    <div class="max-w-xl mx-auto bg-amber-50/80 border border-amber-200 p-8 rounded-3xl text-center">
-                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full">⚡ Hızlı Karar Oyunu</span>
-                        <h4 class="text-lg font-bold text-slate-500 mt-3">Aşağıdaki ifade Doğru mu, Yanlış mı?</h4>
-                        <div class="bg-white p-6 rounded-2xl shadow-sm my-6 border border-amber-100 min-h-[120px] flex items-center justify-center">
-                            <p id="tf-statement" class="text-xl font-extrabold text-slate-800">İfade yükleniyor...</p>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <button onclick="answerTF(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 rounded-2xl text-lg shadow-md transition">
-                                ✅ DOĞRU
-                            </button>
-                            <button onclick="answerTF(false)" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-4 rounded-2xl text-lg shadow-md transition">
-                                ❌ YANLIŞ
-                            </button>
-                        </div>
-                        <p id="tf-feedback" class="mt-5 font-extrabold text-base min-h-[24px]"></p>
-                    </div>
-                </div>
-
-                <!-- SEKME 6: MEB DERS KİTABI -->
-                <div id="panel-kitap" class="ws-panel hidden">
-                    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-6 md:p-8">
-                        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                            <div class="space-y-2">
-                                <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">T.C. Millî Eğitim Bakanlığı Resmi Kaynağı</span>
-                                <h4 id="book-heading" class="text-2xl font-black text-slate-800">5. Sınıf Matematik Ders Kitabı</h4>
-                                <p class="text-slate-600 text-sm max-w-xl">
-                                    Devletimizin ücretsiz dağıttığı güncel MEB ders kitabını EBA ve OGM Materyal resmi altyapısı üzerinden doğrudan görüntüleyebilir veya cihazına PDF olarak indirebilirsin.
-                                </p>
-                                <div class="pt-2 flex flex-wrap gap-3">
-                                    <a id="meb-direct-link" href="https://ders.eba.gov.tr/" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl shadow transition inline-flex items-center gap-2">
-                                        <span>📖</span> Resmi MEB Kitabını Aç (EBA)
-                                    </a>
-                                    <a href="https://ogmmateryal.eba.gov.tr/" target="_blank" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold px-5 py-3 rounded-xl transition inline-flex items-center gap-2">
-                                        <span>📑</span> OGM Materyal Kitaplığı
-                                    </a>
+                    <div class="p-6 md:p-8">
+                        <!-- Alt Sekme 1: Konu Özeti -->
+                        <div id="lpanel-ozet" class="lpanel space-y-5">
+                            <div class="flex flex-wrap gap-2" id="al-unit-tabs"></div>
+                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 space-y-4">
+                                <h4 class="text-xl font-extrabold text-slate-900" id="al-unit-title">Ünite Başlığı</h4>
+                                <div class="text-sm text-slate-700 leading-relaxed space-y-3" id="al-unit-body"></div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+                                    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl">
+                                        <p class="text-xs font-extrabold text-amber-900">💡 Kritik Sınav Notu</p>
+                                        <p class="text-xs text-amber-800 mt-1" id="al-unit-tip"></p>
+                                    </div>
+                                    <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-xl">
+                                        <p class="text-xs font-extrabold text-indigo-900">📌 Çözümlü Örnek</p>
+                                        <p class="text-xs text-indigo-800 mt-1" id="al-unit-example"></p>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-100 text-center shrink-0 w-full md:w-56">
-                                <div class="text-5xl mb-2">📕</div>
-                                <p class="font-black text-slate-800 text-sm" id="book-card-grade">5. Sınıf Müfredatı</p>
-                                <p class="text-xs text-emerald-600 font-bold mt-1">Ücretsiz PDF Erişimi</p>
+                        </div>
+
+                        <!-- Alt Sekme 2: Video Ders -->
+                        <div id="lpanel-video" class="lpanel hidden space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <h4 class="font-extrabold text-lg text-slate-900" id="al-video-heading">Konu Anlatım Videosu</h4>
+                                <button onclick="recordPoints(5); alert('Video dersi tamamlandı! +5 Puan eklendi.')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl">
+                                    ✓ Dersi Tamamladım (+5 Puan)
+                                </button>
+                            </div>
+                            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-slate-200 shadow">
+                                <iframe id="al-video-frame" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-2 items-center">
+                                <span class="text-xs font-bold text-slate-600 shrink-0">Özel Ders Videosu Linki:</span>
+                                <input type="text" id="al-custom-url" placeholder="YouTube video linkini yapıştırıp buradan oynatabilirsiniz..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2">
+                                <button onclick="loadCustomLessonVideo()" class="w-full sm:w-auto shrink-0 bg-indigo-600 text-white text-xs font-extrabold px-4 py-2 rounded-lg">Oynat</button>
+                            </div>
+                        </div>
+
+                        <!-- Alt Sekme 3: Kazanım Testi -->
+                        <div id="lpanel-test" class="lpanel hidden max-w-2xl mx-auto space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">Kazanım Değerlendirme Sorusu</span>
+                                <span class="text-xs font-bold text-slate-500" id="al-q-counter">1 / 2</span>
+                            </div>
+                            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 font-bold text-slate-900" id="al-q-text"></div>
+                            <div class="space-y-2.5" id="al-q-options"></div>
+                            <p class="text-sm font-extrabold text-center min-h-[20px]" id="al-q-feedback"></p>
+                            <div class="text-center">
+                                <button onclick="nextLessonTestQ()" class="bg-slate-900 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl">Sonraki Soru →</button>
                             </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Akıllı Araçlar Modal (LGS Puan & Pomodoro) -->
-    <div id="tool-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative animate-pop">
-            <button onclick="closeToolModal()" class="absolute top-5 right-5 bg-slate-100 hover:bg-slate-200 w-9 h-9 rounded-full font-black text-slate-600">✕</button>
-
-            <!-- LGS Hesaplama Aracı -->
-            <div id="modal-lgs" class="hidden">
-                <span class="bg-indigo-100 text-indigo-700 text-xs font-black px-3 py-1 rounded-full">8. Sınıf Özel</span>
-                <h3 class="text-2xl font-black text-slate-800 mt-2 mb-4">🧮 LGS Tahmini Puan Hesapla</h3>
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
-                        <label class="font-bold">Türkçe Neti (Max 20):</label>
-                        <input type="number" id="net-tr" max="20" min="0" value="15" class="w-20 border rounded-lg p-1.5 text-center font-bold">
+            <!-- 3. MODÜL: DENEME SINAVI MERKEZİ -->
+            <section id="view-exams" class="main-view hidden space-y-6 animate-fade">
+                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-5 mb-6">
+                        <div>
+                            <span class="bg-rose-50 text-rose-600 text-xs font-extrabold px-3 py-1 rounded-full">Ortamokulum Deneme Sistemi</span>
+                            <h2 class="text-2xl font-extrabold text-slate-900 mt-2" id="exam-title">8. Sınıf Genel Tarama Denemesi</h2>
+                            <p class="text-xs text-slate-500 mt-1">Tüm derslerden karma soruları süreli olarak çöz, sınav sonunda konu eksiklerini gör.</p>
+                        </div>
+                        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl text-center">
+                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Kalan Süre</p>
+                            <p class="text-2xl font-extrabold font-mono text-amber-400" id="exam-timer">15:00</p>
+                        </div>
                     </div>
-                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
-                        <label class="font-bold">Matematik Neti (Max 20):</label>
-                        <input type="number" id="net-mat" max="20" min="0" value="12" class="w-20 border rounded-lg p-1.5 text-center font-bold">
+
+                    <div id="exam-start-screen" class="text-center py-8 space-y-4">
+                        <div class="text-5xl">📝</div>
+                        <h3 class="text-xl font-extrabold text-slate-800">Deneme Sınavına Hazır Mısın?</h3>
+                        <p class="text-sm text-slate-500 max-w-md mx-auto">Seçili sınıfına ait Türkçe, Matematik, Fen Bilimleri ve Sosyal/İnkılap sorularından oluşan karma deneme sınavı.</p>
+                        <button onclick="startMockExam()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-8 py-3.5 rounded-2xl shadow-lg transition">
+                            Sınavı Başlat ▶
+                        </button>
                     </div>
-                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
-                        <label class="font-bold">Fen Bilimleri Neti (Max 20):</label>
-                        <input type="number" id="net-fen" max="20" min="0" value="15" class="w-20 border rounded-lg p-1.5 text-center font-bold">
+
+                    <div id="exam-questions-area" class="hidden space-y-6">
+                        <div id="exam-questions-list" class="space-y-6"></div>
+                        <button onclick="finishMockExam()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl shadow-lg transition">
+                            Sınavı Bitir ve Sonuç Karnemi Göster ✓
+                        </button>
                     </div>
-                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
-                        <label class="font-bold">İnkılap + Din + İng. (Max 30):</label>
-                        <input type="number" id="net-sozel" max="30" min="0" value="25" class="w-20 border rounded-lg p-1.5 text-center font-bold">
+
+                    <div id="exam-result-screen" class="hidden space-y-6">
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-6 text-center">
+                            <h3 class="text-2xl font-extrabold text-indigo-950">Sınav Sonuç Analizin</h3>
+                            <div class="grid grid-cols-3 gap-4 max-w-md mx-auto my-5">
+                                <div class="bg-white p-3 rounded-xl">
+                                    <p class="text-xs text-slate-400 font-bold">Doğru</p>
+                                    <p class="text-2xl font-extrabold text-emerald-600" id="res-correct">0</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl">
+                                    <p class="text-xs text-slate-400 font-bold">Yanlış</p>
+                                    <p class="text-2xl font-extrabold text-rose-600" id="res-wrong">0</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl">
+                                    <p class="text-xs text-slate-400 font-bold">Net</p>
+                                    <p class="text-2xl font-extrabold text-indigo-600" id="res-net">0</p>
+                                </div>
+                            </div>
+                            <div id="res-weak-topics" class="text-left bg-white p-4 rounded-xl border border-indigo-100 text-xs space-y-1"></div>
+                            <button onclick="startMockExam()" class="mt-5 bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm">Yeni Deneme Çöz</button>
+                        </div>
                     </div>
                 </div>
-                <button onclick="calculateLGS()" class="w-full mt-5 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl shadow">Puanımı Hesapla</button>
-                <div id="lgs-result" class="mt-4 text-center font-black text-xl text-emerald-600"></div>
-            </div>
+            </section>
 
-            <!-- Pomodoro Çalışma Sayacı -->
-            <div id="modal-pomodoro" class="hidden text-center">
-                <span class="bg-rose-100 text-rose-700 text-xs font-black px-3 py-1 rounded-full">Odaklanma Aracı</span>
-                <h3 class="text-2xl font-black text-slate-800 mt-2 mb-2">⏱️ Pomodoro Çalışma Sayacı</h3>
-                <p class="text-xs text-slate-500 mb-6">25 dakika kesintisiz ders çalış, 5 dakika mola ver!</p>
-                <div class="text-6xl font-black text-indigo-600 my-6 font-mono" id="timer-display">25:00</div>
-                <div class="flex justify-center gap-3">
-                    <button onclick="startTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-xl">▶ Başlat</button>
-                    <button onclick="resetTimer()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-2.5 rounded-xl">↺ Sıfırla</button>
+            <!-- 4. MODÜL: ÇALIŞMA PLANLAYICI -->
+            <section id="view-planner" class="main-view hidden space-y-6 animate-fade">
+                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
+                    <h2 class="text-2xl font-extrabold text-slate-900">📅 Kişiye Özel Haftalık Çalışma Planlayıcı</h2>
+                    <p class="text-xs text-slate-500 mt-1 mb-6">Hedeflediğin dersi ve günü seçerek kendi çalışma programını oluştur, tamamladıkça işaretle.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-6">
+                        <select id="plan-day" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+                            <option>Pazartesi</option><option>Salı</option><option>Çarşamba</option><option>Perşembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option>
+                        </select>
+                        <select id="plan-subject" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+                            <option>Matematik</option><option>Türkçe</option><option>Fen Bilimleri</option><option>Sosyal / İnkılap</option><option>İngilizce</option><option>Din Kültürü</option>
+                        </select>
+                        <input type="text" id="plan-task" placeholder="Hedef (Örn: 30 Soru + Özet)" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+                        <button onclick="addStudyPlan()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-2.5 rounded-xl transition">+ Programa Ekle</button>
+                    </div>
+
+                    <div id="planner-list" class="space-y-2.5"></div>
                 </div>
-            </div>
-        </div>
+            </section>
+
+            <!-- 5. MODÜL: EĞİTİCİ OYUN ATÖLYESİ -->
+            <section id="view-games" class="main-view hidden space-y-6 animate-fade">
+                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
+                    <span class="bg-purple-100 text-purple-700 text-xs font-extrabold px-3 py-1 rounded-full">Oyunlaştırılmış Öğrenme</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-2 mb-2">🎮 Kavram Eşleştirme & Hız Atölyesi</h2>
+                    <p class="text-xs text-slate-500 mb-6">Soldaki kavram ile sağdaki doğru tanımı eşleştirerek hem öğren hem puan topla!</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div id="game-left-col" class="space-y-3"></div>
+                        <div id="game-right-col" class="space-y-3"></div>
+                    </div>
+                    <p id="game-msg" class="text-center font-extrabold text-emerald-600 mt-5"></p>
+                    <div class="text-center mt-4">
+                        <button onclick="setupMatchingArena()" class="bg-slate-900 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl">🔄 Yeni Kartlar Getir</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. MODÜL: LGS PUAN & POMODORO -->
+            <section id="view-tools" class="main-view hidden space-y-6 animate-fade">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- LGS Puan Hesaplayıcı -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                        <h3 class="text-xl font-extrabold text-slate-900">🧮 LGS Puan Hesaplama Robotu</h3>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                                <span class="font-bold">Türkçe Neti (Max 20):</span>
+                                <input type="number" id="calc-tr" value="16" max="20" min="0" class="w-16 border rounded-lg p-1.5 text-center font-extrabold">
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                                <span class="font-bold">Matematik Neti (Max 20):</span>
+                                <input type="number" id="calc-mat" value="14" max="20" min="0" class="w-16 border rounded-lg p-1.5 text-center font-extrabold">
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                                <span class="font-bold">Fen Bilimleri Neti (Max 20):</span>
+                                <input type="number" id="calc-fen" value="16" max="20" min="0" class="w-16 border rounded-lg p-1.5 text-center font-extrabold">
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                                <span class="font-bold">İnkılap + Din + İng. (Max 30):</span>
+                                <input type="number" id="calc-soz" value="26" max="30" min="0" class="w-16 border rounded-lg p-1.5 text-center font-extrabold">
+                            </div>
+                        </div>
+                        <button onclick="runLGSCalc()" class="w-full bg-indigo-600 text-white font-extrabold py-3 rounded-xl text-sm">Hesapla</button>
+                        <p id="calc-output" class="text-center font-extrabold text-lg text-emerald-600"></p>
+                    </div>
+
+                    <!-- Pomodoro Odaklanma Sayacı -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm text-center flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">⏱️ Pomodoro Etüt Sayacı</h3>
+                            <p class="text-xs text-slate-500 mt-1">25 dakika odaklanarak ders çalış, bitiminde +20 puan kazan.</p>
+                        </div>
+                        <div class="text-6xl font-extrabold font-mono text-indigo-600 my-8" id="pomo-clock">25:00</div>
+                        <div class="flex justify-center gap-3">
+                            <button onclick="startPomo()" class="bg-emerald-600 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs">▶ Başlat</button>
+                            <button onclick="resetPomo()" class="bg-slate-200 text-slate-800 font-extrabold px-6 py-2.5 rounded-xl text-xs">↺ Sıfırla</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div>
 
-    <!-- Alt Bilgi (Footer) -->
-    <footer class="bg-slate-950 text-slate-400 py-10 px-4 mt-16">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
-            <div>
-                <h4 class="text-white font-black text-lg">🎓 Ortamokulum</h4>
-                <p class="text-xs mt-1">5, 6, 7 ve 8. sınıf öğrencileri için tamamen ücretsiz eğitim ve oyun platformu.</p>
-            </div>
-            <div class="text-xs">
-                <p>MEB Müfredatına Uyumlu • Tüm Okullarda Ücretsiz Kullanılabilir</p>
-            </div>
+    <!-- Alt Bilgi -->
+    <footer class="bg-white border-t border-slate-200 py-6 px-4 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <p class="font-extrabold text-slate-800">Ortamokulum • Bireysel Öğrenme Platformu</p>
+            <p>5, 6, 7 ve 8. Sınıf Öğrencileri İçin Ücretsiz Eğitim Sistemi</p>
         </div>
     </footer>
 
     <script>
-        const curriculumData = {
+        // --- KAPSAMLI MÜFREDAT & İÇERİK VERİTABANI ---
+        const db = {
             5: {
-                "Türkçe": {
-                    icon: "📚",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Sözcükte Anlam",
-                            content: "<p>Kelimeler cümle içinde kullanıldıkları yere göre farklı anlamlar kazanır:</p><ul class='list-disc pl-5 mt-2 space-y-1'><li><b>Gerçek Anlam:</b> Kelimenin akla gelen ilk sözlük anlamıdır. (Örn: <i>Soğuk</i> su içti.)</li><li><b>Mecaz Anlam:</b> Kelimenin gerçek anlamından tamamen uzaklaşarak kazandığı yeni anlamdır. (Örn: Bize çok <i>soğuk</i> davrandı.)</li><li><b>Terim Anlam:</b> Bilim, sanat, spor veya meslek dallarıyla ilgili özel kavramlardır. (Örn: Üçgen, nota, penaltı.)</li></ul>",
-                            tip: "Bir kelimenin mecaz olup olmadığını anlamak için cümleden çıkarıp yerine başka bir kelime koymayı dene!",
-                            example: "Soru: 'Perde' kelimesi hangi cümlede terim anlamlıdır? -> Cevap: 'Oyunun ikinci perdesi çok heyecanlıydı.' (Tiyatro terimi)"
-                        },
-                        {
-                            title: "2. Ünite: Cümlede Anlam",
-                            content: "<p>Cümleler ifade ettikleri duygulara ve mantık ilişkilerine göre ayrılır:</p><ul class='list-disc pl-5 mt-2 space-y-1'><li><b>Neden-Sonuç:</b> Bir eylemin gerçekleşme sebebi bellidir. (Yağmur yağdığı için maç iptal oldu.)</li><li><b>Amaç-Sonuç:</b> Eylemin hangi hedefle yapıldığı anlatılır. (Sınavı kazanmak için çok çalışıyor.)</li><li><b>Öznel ve Nesnel Yargılar:</b> Kişisel görüş içerenler öznel, kanıtlanabilenler nesneldir.</li></ul>",
-                            tip: "'İçin' kelimesinin yerine 'amacıyla' yazabiliyorsan o cümle Amaç-Sonuç cümlesidir!",
-                            example: "'Türkiye'nin başkenti Ankara'dır.' -> Kanıtlanabildiği için Nesnel bir cümledir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "'Kalbim kırıldı' cümlesindeki 'kırıldı' sözcüğü hangi anlamda kullanılmıştır?", opts: ["Gerçek Anlam", "Mecaz Anlam", "Terim Anlam"], ans: 1 },
-                        { q: "Aşağıdakilerden hangisi nesnel bir yargıdır?", opts: ["En güzel mevsim ilkbahardır.", "İstanbul Türkiye'nin en kalabalık şehridir.", "Bu kitap çok sıkıcı."], ans: 1 },
-                        { q: "'Doktor olmak için gece gündüz çalışıyor.' cümlesinde hangi anlam ilişkisi vardır?", opts: ["Neden-Sonuç", "Koşul-Sonuç", "Amaç-Sonuç"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "Gerçek Anlam", right: "Kelimenin akla gelen ilk anlamı" },
-                        { left: "Terim Anlam", right: "Bilim ve sanat dallarına özgü kelime" },
-                        { left: "Öznel Cümle", right: "Kişisel duygu ve beğeni içeren ifade" }
-                    ],
-                    tf: [
-                        { s: "'Nota' kelimesi müzik alanında terim anlamlı bir sözcüktür.", a: true },
-                        { s: "'En sevdiğim renk mavidir' cümlesi nesnel bir cümledir.", a: false }
-                    ]
-                },
-                "Matematik": {
-                    icon: "📐",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Doğal Sayılar ve İşlemler",
-                            content: "<p>9 basamaklı doğal sayıları okurken sayıyı sağdan sola doğru üçerli gruplara (bölüklere) ayırırız:</p><ul class='list-disc pl-5 mt-2 space-y-1'><li><b>Birler Bölüğü:</b> Birler, onlar, yüzler basamağı.</li><li><b>Binler Bölüğü:</b> Binler, on binler, yüz binler basamağı.</li><li><b>Milyonlar Bölüğü:</b> Milyonlar, on milyonlar, yüz milyonlar basamağı.</li></ul>",
-                            tip: "Basamak değeri sorulduğunda rakam ile bulunduğu basamağın değerini çarpmayı unutma!",
-                            example: "345.678.912 sayısında milyonlar bölüğünde 345 vardır."
-                        },
-                        {
-                            title: "2. Ünite: Kesirler",
-                            content: "<p>Bir bütünün eş parçalarından kaç tanesinin alındığını gösteren sayılara kesir denir: Basit Kesir, Bileşik Kesir ve Tam Sayılı Kesir.</p>",
-                            tip: "Birim kesirlerde payda büyüdükçe kesrin değeri küçülür! (1/8 < 1/4)",
-                            example: "2 tam 1/4 kesrini bileşik kesre çevirirken: (2 x 4) + 1 = 9/4 bulunur."
-                        }
-                    ],
-                    quiz: [
-                        { q: "45.608.120 sayısının binler bölüğündeki sayı kaçtır?", opts: ["45", "608", "120"], ans: 1 },
-                        { q: "Aşağıdaki birim kesirlerden hangisi en büyüktür?", opts: ["1/10", "1/3", "1/7"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Basit Kesir", right: "Değeri her zaman 1'den küçüktür" },
-                        { left: "Bölük", right: "Sayıların sağdan sola üçerli grupları" },
-                        { left: "Birim Kesir", right: "Payı 1 olan kesir" }
-                    ],
-                    tf: [
-                        { s: "1/5 kesri 1/2 kesrinden daha büyüktür.", a: false },
-                        { s: "7/7 kesri bir bileşik kesirdir.", a: true }
-                    ]
-                },
-                "Fen Bilimleri": {
-                    icon: "🔬",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Güneş, Dünya ve Ay",
-                            content: "<p><b>Güneş:</b> Isı ve ışık kaynağımız olan orta büyüklükte bir yıldızdır. <b>Ay:</b> Dünya'nın tek doğal uydusudur. Kendi ışığı yoktur, Güneş'ten aldığı ışığı yansıtır.</p>",
-                            tip: "Ay'ın hep aynı yüzünü görmemizin sebebi, kendi ekseni etrafında dönme süresi ile Dünya etrafında dolanma süresinin eşit (27.3 gün) olmasıdır.",
-                            example: "Ay'ın ana evreleri sırasıyla: Yeni Ay -> İlk Dördün -> Dolunay -> Son Dördün."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Ay'ın hep aynı yüzünü görmemizin temel sebebi nedir?", opts: ["Ay'ın hiç hareket etmemesi", "Kendi etrafında dönme ve Dünya etrafında dolanma süresinin eşit olması", "Güneş'in çok büyük olması"], ans: 1 },
-                        { q: "Güneş nasıl bir gök cismidir?", opts: ["Gezegen", "Uydu", "Yıldız"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "Güneş", right: "Isı ve ışık kaynağımız olan yıldız" },
-                        { left: "Ay", right: "Dünya'nın tek doğal uydusu" },
-                        { left: "Mantarlar", right: "Kendi besinini üretemeyen canlı grubu" }
-                    ],
-                    tf: [
-                        { s: "Ay'da rüzgar ve yağmur gibi hava olayları görülür.", a: false },
-                        { s: "Güneş kendi ekseni etrafında saat yönünün tersine döner.", a: true }
-                    ]
-                },
-                "Sosyal Bilgiler": {
-                    icon: "🌍",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Birey ve Toplum",
-                            content: "<p>Olayların birden fazla nedeni ve sonucu olmasına <b>Çok Boyutluluk</b> denir. 18 yaşına kadar her insan çocuktur ve Çocuk Hakları Sözleşmesi ile korunur.</p>",
-                            tip: "Her hakkın beraberinde getirdiği bir sorumluluk vardır.",
-                            example: "Okula zamanında gelmek öğrencilik sorumluluğumuzdur."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Bir olayın birden fazla nedeni ve sonucu olmasına ne denir?", opts: ["Tek boyutluluk", "Çok boyutluluk", "Sorumluluk"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Hak", right: "Hukukun bireylere tanıdığı yetki" },
-                        { left: "Sorumluluk", right: "Kişinin davranışlarının sonuçlarını üstlenmesi" },
-                        { left: "Çok Boyutluluk", right: "Bir olayın birden çok sebep ve sonucu olması" }
-                    ],
-                    tf: [
-                        { s: "Eğitim görmek her çocuğun en temel haklarından biridir.", a: true },
-                        { s: "Olayların her zaman tek bir sebebi vardır.", a: false }
-                    ]
-                },
-                "İngilizce": {
-                    icon: "🇬🇧",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "Unit 1: Hello! (Merhaba!)",
-                            content: "<p><b>Where are you from?</b> -> I am from Türkiye. <b>What is your favorite class?</b> -> I like Science and Maths.</p>",
-                            tip: "Sevdiğimiz şeylerde 'I like', sevmediklerimizde 'I dislike' kullanırız.",
-                            example: "I speak Turkish and English."
-                        }
-                    ],
-                    quiz: [
-                        { q: "'Science' hangi dersin İngilizce karşılığıdır?", opts: ["Matematik", "Fen Bilimleri", "Sosyal Bilgiler"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Maths", right: "Matematik" },
-                        { left: "Science", right: "Fen Bilimleri" },
-                        { left: "Physical Education", right: "Beden Eğitimi" }
-                    ],
-                    tf: [
-                        { s: "'I dislike Art' cümlesi 'Resim dersini sevmem' anlamına gelir.", a: true },
-                        { s: "'How old are you?' nereli olduğumuzu sorar.", a: false }
-                    ]
-                },
-                "Din Kültürü": {
-                    icon: "🕌",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/5?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Allah İnancı",
-                            content: "<p>Allah'ın (c.c.) güzel isimlerine <b>Esma-i Hüsna</b> denir. Rahman ve Rahim Allah'ın merhametini ifade eder.</p>",
-                            tip: "İhlas Suresi Allah'ın tek ve eşsiz (Samed) olduğunu anlatır.",
-                            example: "Evrendeki düzen Allah'ın varlığının ve birliğinin delilidir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Allah'ın güzel isimlerine genel olarak ne ad verilir?", opts: ["Esma-i Hüsna", "Subhaneke", "Salavat"], ans: 0 }
-                    ],
-                    matches: [
-                        { left: "İlim", right: "Allah'ın her şeyi bilmesi" },
-                        { left: "Semi", right: "Allah'ın her şeyi işitmesi" },
-                        { left: "Basar", right: "Allah'ın her şeyi görmesi" }
-                    ],
-                    tf: [
-                        { s: "Evrendeki düzen tesadüfen oluşmuştur.", a: false },
-                        { s: "Allah'ın eşi ve benzeri yoktur.", a: true }
-                    ]
-                }
+                subjects: [
+                    { name: "Türkçe", icon: "📚", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Sözcükte Anlam", body: "<p>Kelimeler cümle içindeki kullanımlarına göre <b>Gerçek Anlam</b>, <b>Mecaz Anlam</b> ve <b>Terim Anlam</b> olmak üzere üçe ayrılır.</p>", tip: "Mecaz anlamda kelime sözlük anlamından tamamen uzaklaşır.", example: "'Bize çok soğuk davrandı.' -> Mecaz anlam." },
+                        { title: "2. Ünite: Cümlede Anlam", body: "<p>Neden-Sonuç, Amaç-Sonuç, Öznel ve Nesnel yargılar cümlenin anlam özelliklerini oluşturur.</p>", tip: "'İçin' yerine 'amacıyla' geliyorsa Amaç-Sonuç cümlesidir.", example: "'Ankara Türkiye'nin başkentidir.' -> Nesnel yargı." }
+                    ], tests: [
+                        { q: "'Kalbim kırıldı' cümlesindeki 'kırıldı' sözcüğü hangi anlamdadır?", opts: ["Gerçek", "Mecaz", "Terim"], ans: 1 },
+                        { q: "Hangisi kanıtlanabilir nesnel bir yargıdır?", opts: ["En güzel mevsim yazdır.", "Su 100 derecede kaynar.", "Bu film çok heyecanlı."], ans: 1 }
+                    ]},
+                    { name: "Matematik", icon: "📐", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Doğal Sayılar", body: "<p>9 basamaklı sayılar sağdan sola Birler, Binler ve Milyonlar bölüğü olarak üçerli gruplanır.</p>", tip: "Basamak değeri = Rakam x Basamak Adı.", example: "125.400.000 sayısının milyonlar bölüğü 125'tir." }
+                    ], tests: [
+                        { q: "34.506.789 sayısının binler bölüğündeki sayı kaçtır?", opts: ["34", "506", "789"], ans: 1 },
+                        { q: "Birim kesirlerden hangisi daha büyüktür?", opts: ["1/9", "1/2", "1/5"], ans: 1 }
+                    ]},
+                    { name: "Fen Bilimleri", icon: "🔬", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Güneş, Dünya ve Ay", body: "<p>Güneş orta büyüklükte bir yıldızdır. Ay Dünya'nın tek doğal uydusudur ve kendi ışığı yoktur.</p>", tip: "Ay'ın evreleri yaklaşık 29 günde tamamlanır.", example: "Yeni Ay -> İlk Dördün -> Dolunay -> Son Dördün." }
+                    ], tests: [
+                        { q: "Ay'ın ışık kaynağı nedir?", opts: ["Kendi ışığı vardır", "Güneş'ten aldığı ışığı yansıtır", "Yıldızlardan alır"], ans: 1 }
+                    ]},
+                    { name: "Sosyal Bilgiler", icon: "🌍", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Birey ve Toplum", body: "<p>Olayların birden fazla nedeni ve sonucu olmasına Çok Boyutluluk denir.</p>", tip: "18 yaşına kadar her birey çocuktur.", example: "Eğitim görmek temel çocuk hakkıdır." }
+                    ], tests: [
+                        { q: "Bir olayın birden fazla nedeni ve sonucu olmasına ne denir?", opts: ["Çok boyutluluk", "Sorumluluk", "Rol"], ans: 0 }
+                    ]},
+                    { name: "İngilizce", icon: "🇬🇧", videoId: "fB4P6x5V9hY", units: [
+                        { title: "Unit 1: Hello!", body: "<p>Where are you from? -> I am from Türkiye. I like Science and Maths.</p>", tip: "I like = Severim, I dislike = Sevmem.", example: "My favorite class is English." }
+                    ], tests: [
+                        { q: "'Science' hangi derstir?", opts: ["Matematik", "Fen Bilimleri", "Müzik"], ans: 1 }
+                    ]},
+                    { name: "Din Kültürü", icon: "🕌", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Allah İnancı", body: "<p>Allah'ın güzel isimlerine Esma-i Hüsna denir. Evrendeki düzen O'nun varlığının delilidir.</p>", tip: "İhlas Suresi Allah'ın tek olduğunu anlatır.", example: "Semi: Her şeyi işiten." }
+                    ], tests: [
+                        { q: "Allah'ın güzel isimlerine ne denir?", opts: ["Esma-i Hüsna", "Subhaneke", "Salavat"], ans: 0 }
+                    ]}
+                ],
+                exams: [
+                    { topic: "Türkçe - Sözcükte Anlam", q: "'Perde' kelimesi hangi cümlede terim anlamıyla kullanılmıştır?", opts: ["Odanın perdelerini yıkadık.", "Oyunun ikinci perdesi başladı.", "Gözüne perde inmiş gibiydi."], ans: 1 },
+                    { topic: "Matematik - Doğal Sayılar", q: "70.045.102 sayısının okunuşunda binler bölüğünde hangi sayı vardır?", opts: ["70", "45", "102"], ans: 1 },
+                    { topic: "Fen Bilimleri - Güneş ve Ay", q: "Aşağıdakilerden hangisi bir yıldızdır?", opts: ["Dünya", "Ay", "Güneş"], ans: 2 },
+                    { topic: "Sosyal Bilgiler - Haklarımız", q: "Çocuk Hakları Sözleşmesi'ne göre kaç yaşına kadar herkes çocuktur?", opts: ["15", "18", "21"], ans: 1 }
+                ]
             },
             6: {
-                "Türkçe": {
-                    icon: "📚",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Ekler ve Sözcük Yapısı",
-                            content: "<p><b>Yapım Eki:</b> Kelimenin anlamını değiştiren ektir (Göz -> Gözlük). <b>Çekim Eki:</b> Kelimenin anlamını değiştirmeyen ektir (Ev -> Evler).</p>",
-                            tip: "En az bir yapım eki almış sözcüklere TÜREMİŞ SÖZCÜK denir.",
-                            example: "'Kitapçı' kelimesi '-çı' yapım ekini aldığı için türemiştir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Aşağıdaki kelimelerden hangisi yapım eki almıştır?", opts: ["Kalemler", "Simitçi", "Okulda"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Yapım Eki", right: "Kelimenin anlamını değiştiren ek" },
-                        { left: "Çekim Eki", right: "Kelimenin anlamını değiştirmeyen ek" },
-                        { left: "Kök", right: "Kelimenin anlamlı en küçük parçası" }
-                    ],
-                    tf: [
-                        { s: "'Çiçekler' kelimesi türemiş bir sözcüktür.", a: false },
-                        { s: "'Hanımeli' birleşik bir sözcüktür.", a: true }
-                    ]
-                },
-                "Matematik": {
-                    icon: "📐",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Çarpanlar ve Katlar (Asal Sayılar)",
-                            content: "<p>1 ve kendisinden başka pozitif böleni olmayan 1'den büyük doğal sayılara <b>Asal Sayılar</b> denir: 2, 3, 5, 7, 11, 13...</p>",
-                            tip: "1 asal sayı DEĞİLDİR! En küçük asal sayı 2'dir.",
-                            example: "24 sayısının asal çarpanları 2 ve 3'tür."
-                        }
-                    ],
-                    quiz: [
-                        { q: "En küçük ve tek çift asal sayı hangisidir?", opts: ["1", "2", "4"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "2", right: "En küçük asal sayı" },
-                        { left: "1", right: "Asal sayı değildir" },
-                        { left: "13", right: "İki basamaklı asal sayı" }
-                    ],
-                    tf: [
-                        { s: "Tüm tek sayılar asal sayıdır.", a: false },
-                        { s: "21 sayısı asal değildir çünkü 3 ve 7'ye bölünür.", a: true }
-                    ]
-                },
-                "Fen Bilimleri": {
-                    icon: "🔬",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Güneş Sistemi ve Tutulmalar",
-                            content: "<p>İç Gezegenler: Merkür, Venüs, Dünya, Mars. Dış Gezegenler: Jüpiter, Satürn, Uranüs, Neptün.</p>",
-                            tip: "Güneş tutulmasında Ay, Dünya ile Güneş'in arasına girer.",
-                            example: "En büyük gezegen Jüpiter, en küçük gezegen Merkür'dür."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Güneş tutulmasında hangi gök cismi ortada yer alır?", opts: ["Dünya", "Ay", "Güneş"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Merkür", right: "Güneş'e en yakın ve en küçük gezegen" },
-                        { left: "Jüpiter", right: "Güneş sisteminin en büyük gezegeni" },
-                        { left: "Venüs", right: "Çoban Yıldızı olarak da bilinen gezegen" }
-                    ],
-                    tf: [
-                        { s: "Ay tutulması gece gerçekleşir.", a: true },
-                        { s: "Mars dış gezegenlerden biridir.", a: false }
-                    ]
-                },
-                "Sosyal Bilgiler": {
-                    icon: "🌍",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Kültür ve Miras",
-                            content: "<p>Tarihte bilinen ilk Türk devleti Asya Hun Devleti'dir. Yerleşik hayata geçen ilk Türk devleti Uygurlardır.</p>",
-                            tip: "Orhun Yazıtları Türk tarihinin bilinen ilk yazılı belgeleridir.",
-                            example: "İpek Yolu Çin'den başlayıp Avrupa'ya uzanır."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Yerleşik hayata geçen ilk Türk devleti hangisidir?", opts: ["Asya Hun", "Kök Türk", "Uygurlar"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "Asya Hun", right: "Bilinen ilk Türk devleti" },
-                        { left: "Uygurlar", right: "Yerleşik hayata geçen ilk Türk devleti" },
-                        { left: "Orhun Yazıtları", right: "Türk tarihinin ilk yazılı belgeleri" }
-                    ],
-                    tf: [
-                        { s: "İpek Yolu kültür alışverişi sağlamıştır.", a: true },
-                        { s: "İlk Türk devletlerinde kurultay yoktu.", a: false }
-                    ]
-                },
-                "İngilizce": {
-                    icon: "🇬🇧",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "Unit 1: Life (Günlük Rutinler)",
-                            content: "<p>Saatleri sorarken 'What time is it?' kalıbını kullanırız. Tam saatlerde 'o'clock', buçuklarda 'half past' kullanılır.</p>",
-                            tip: "Take a nap: Şekerleme yapmak, Run errands: Ev işlerini halletmek.",
-                            example: "I wake up at half past seven."
-                        }
-                    ],
-                    quiz: [
-                        { q: "'Half past eight' saat kaçtır?", opts: ["08:15", "08:30", "08:45"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Half past", right: "Buçuk" },
-                        { left: "Quarter past", right: "Çeyrek geçe" },
-                        { left: "Quarter to", right: "Çeyrek kala" }
-                    ],
-                    tf: [
-                        { s: "'Run errands' günlük işleri halletmek demektir.", a: true },
-                        { s: "'O'clock' buçuklu saatlerde kullanılır.", a: false }
-                    ]
-                },
-                "Din Kültürü": {
-                    icon: "🕌",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/6?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Peygamber ve İlahi Kitap İnancı",
-                            content: "<p>Peygamberlerin sıfatları: Sıdk, Emanet, Fetanet, İsmet, Tebliğ.</p>",
-                            tip: "Dört ilahi kitap: Tevrat, Zebur, İncil, Kur'an-ı Kerim.",
-                            example: "Son peygamber Hz. Muhammed (s.a.v.)'dir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Peygamberlerin mesajları insanlara iletmesine ne denir?", opts: ["Fetanet", "Tebliğ", "Emanet"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Sıdk", right: "Doğru sözlü olmak" },
-                        { left: "Fetanet", right: "Akıllı ve zeki olmak" },
-                        { left: "Tebliğ", right: "İlahi mesajları iletmek" }
-                    ],
-                    tf: [
-                        { s: "Kur'an-ı Kerim son ilahi kitaptır.", a: true },
-                        { s: "Zebur Hz. İsa'ya gönderilmiştir.", a: false }
-                    ]
-                }
+                subjects: [
+                    { name: "Türkçe", icon: "📚", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Sözcük Yapısı", body: "<p>Yapım eki alan sözcükler türemiş, almayanlar basittir.</p>", tip: "Yapım eki anlamı değiştirir.", example: "Simit -> Simitçi (Türemiş)" }], tests: [{ q: "Hangisi türemiş kelimedir?", opts: ["Evler", "Gözlük", "Okulda"], ans: 1 }] },
+                    { name: "Matematik", icon: "📐", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Asal Sayılar", body: "<p>Sadece 1'e ve kendisine bölünen 1'den büyük sayılara asal sayı denir.</p>", tip: "En küçük asal sayı 2'dir.", example: "2, 3, 5, 7, 11, 13..." }], tests: [{ q: "Hangisi asal sayıdır?", opts: ["9", "15", "19"], ans: 2 }] },
+                    { name: "Fen Bilimleri", icon: "🔬", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Güneş Sistemi", body: "<p>8 gezegen Güneş etrafında dolanır. En büyüğü Jüpiter'dir.</p>", tip: "Merkür Güneş'e en yakın gezegendir.", example: "İç gezegenler karasaldır." }], tests: [{ q: "En büyük gezegen hangisidir?", opts: ["Jüpiter", "Satürn", "Mars"], ans: 0 }] },
+                    { name: "Sosyal Bilgiler", icon: "🌍", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: İlk Türk Devletleri", body: "<p>Asya Hun bilinen ilk Türk devletidir. Uygurlar yerleşik hayata geçmiştir.</p>", tip: "Orhun Yazıtları ilk yazılı belgelerdir.", example: "İpek Yolu önemli ticaret yoludur." }], tests: [{ q: "Yerleşik hayata geçen ilk Türk devleti hangisidir?", opts: ["Uygurlar", "Hunlar", "Kök Türkler"], ans: 0 }] },
+                    { name: "İngilizce", icon: "🇬🇧", videoId: "fB4P6x5V9hY", units: [{ title: "Unit 1: Life", body: "<p>Günlük rutinler ve saatler.</p>", tip: "Half past = Buçuk.", example: "I get up at seven." }], tests: [{ q: "'Quarter past' ne demektir?", opts: ["Buçuk", "Çeyrek geçe", "Çeyrek kala"], ans: 1 }] },
+                    { name: "Din Kültürü", icon: "🕌", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Peygamberlik", body: "<p>Sıdk, Emanet, Fetanet, İsmet ve Tebliğ peygamberlerin sıfatlarıdır.</p>", tip: "Son peygamber Hz. Muhammed'dir.", example: "Tebliğ: Mesajı iletmek." }], tests: [{ q: "Doğruluk anlamına gelen sıfat hangisidir?", opts: ["Sıdk", "Fetanet", "İsmet"], ans: 0 }] }
+                ],
+                exams: [
+                    { topic: "Türkçe - Ekler", q: "Aşağıdakilerden hangisi yapım eki almıştır?", opts: ["Kalemler", "Kitaplık", "Masada"], ans: 1 },
+                    { topic: "Matematik - Asal Sayılar", q: "İki basamaklı en küçük asal sayı kaçtır?", opts: ["10", "11", "13"], ans: 1 },
+                    { topic: "Fen Bilimleri - Tutulmalar", q: "Güneş tutulmasında hangi gök cismi ortadadır?", opts: ["Dünya", "Ay", "Mars"], ans: 1 }
+                ]
             },
             7: {
-                "Türkçe": {
-                    icon: "📚",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Fiiller (Eylemler)",
-                            content: "<p>Fiiller anlamlarına göre <b>İş (Kılış), Durum ve Oluş</b> fiilleri olarak üçe ayrılır.</p>",
-                            tip: "Başına 'onu' kelimesi gelebilenler İŞ fiilidir.",
-                            example: "'Yapraklar sarardı' -> Oluş fiili."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Aşağıdakilerden hangisi bir OLUŞ fiilidir?", opts: ["Koşmak", "Paslanmak", "Yazmak"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "İş Fiili", right: "Onu + fiil yapısına uygundur" },
-                        { left: "Durum Fiili", right: "Nesne alamayan hareket fiili" },
-                        { left: "Oluş Fiili", right: "Zamanla kendiliğinden değişim" }
-                    ],
-                    tf: [
-                        { s: "'Uyumak' bir iş (kılış) fiilidir.", a: false },
-                        { s: "'Büyümek' bir oluş fiilidir.", a: true }
-                    ]
-                },
-                "Matematik": {
-                    icon: "📐",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Tam Sayılarla İşlemler",
-                            content: "<p>Aynı işaretli iki tam sayının çarpımı ve bölümü POZİTİF (+), zıt işaretlilerin ise NEGATİFTİR (-).</p>",
-                            tip: "(-).(-) = (+) ve (+).(-) = (-)",
-                            example: "(-6) x (-4) = +24"
-                        }
-                    ],
-                    quiz: [
-                        { q: "(-8) x (-3) işleminin sonucu kaçtır?", opts: ["-24", "+24", "-11"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "(-) x (-)", right: "Pozitif (+)" },
-                        { left: "(-) x (+)", right: "Negatif (-)" },
-                        { left: "Toplama Etkisiz Elemanı", right: "0 (Sıfır)" }
-                    ],
-                    tf: [
-                        { s: "Negatif iki tam sayının çarpımı negatiftir.", a: false },
-                        { s: "(-1) sayısının çift kuvvetleri +1'dir.", a: true }
-                    ]
-                },
-                "Fen Bilimleri": {
-                    icon: "🔬",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Güneş Sistemi ve Ötesi",
-                            content: "<p>Işık yılı bir mesafe birimidir. Türkiye'nin uyduları: Türksat serisi (haberleşme), Göktürk ve İMECE (gözlem).</p>",
-                            tip: "Bulutsular (Nebula) yıldızların doğum yeridir.",
-                            example: "Samanyolu Galaksisi sarmal yapıdadır."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Işık yılı neyi ölçmek için kullanılan bir birimdir?", opts: ["Zaman", "Mesafe (Uzaklık)", "Sıcaklık"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Işık Yılı", right: "Gök cisimleri arası mesafe birimi" },
-                        { left: "Nebula (Bulutsu)", right: "Yıldızların doğum yeri" },
-                        { left: "Samanyolu", right: "İçinde bulunduğumuz galaksi" }
-                    ],
-                    tf: [
-                        { s: "Uzay kirliliği Dünya yörüngesindeki atıklardan oluşur.", a: true },
-                        { s: "Bütün yıldızlar sonsuza kadar yaşar.", a: false }
-                    ]
-                },
-                "Sosyal Bilgiler": {
-                    icon: "🌍",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: İletişim ve İnsan İlişkileri",
-                            content: "<p>Empati kurmak ve 'Ben Dili' kullanmak iletişimi güçlendirir. Tekzip yanlış haberlerin düzeltilmesidir.</p>",
-                            tip: "Sen dili suçlayıcıdır, Ben dili duygularımızı anlatır.",
-                            example: "Anayasa Madde 22: Haberleşme Hürriyeti."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Karşımızdaki kişinin yerine kendimizi koymaya ne denir?", opts: ["Sempati", "Empati", "Ön yargı"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Empati", right: "Kendini başkasının yerine koyma" },
-                        { left: "Ben Dili", right: "Suçlamadan duygu ifade etme" },
-                        { left: "Tekzip", right: "Düzeltme yazısı" }
-                    ],
-                    tf: [
-                        { s: "Beden dili sözsüz iletişime girer.", a: true },
-                        { s: "Ön yargı iletişimi güçlendirir.", a: false }
-                    ]
-                },
-                "İngilizce": {
-                    icon: "🇬🇧",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "Unit 1: Appearance and Personality",
-                            content: "<p>'What does she look like?' dış görünüşü, 'What is she like?' kişiliği sorar.</p>",
-                            tip: "Comparatives: taller than, more hardworking than.",
-                            example: "She is punctual and honest."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Hangisi bir kişilik (personality) özelliğidir?", opts: ["Curly hair", "Generous", "Overweight"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Stubborn", right: "İnatçı" },
-                        { left: "Generous", right: "Cömert" },
-                        { left: "Punctual", right: "Dakik" }
-                    ],
-                    tf: [
-                        { s: "'Selfish' bencil anlamına gelir.", a: true },
-                        { s: "'What does she look like?' kişiliği sorar.", a: false }
-                    ]
-                },
-                "Din Kültürü": {
-                    icon: "🕌",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/7?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Melek ve Ahiret İnancı",
-                            content: "<p>Dört büyük melek: Cebrail, Mikail, İsrafil, Azrail. Kiramen Katibin yazıcı meleklerdir.</p>",
-                            tip: "Melekler nurdan yaratılmıştır ve günah işlemezler.",
-                            example: "Ahiret hayatı sonsuzdur."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Vahiy getirmekle görevli melek hangisidir?", opts: ["Mikail", "Cebrail", "İsrafil"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Cebrail", right: "Vahiy meleği" },
-                        { left: "Mikail", right: "Doğa olayları meleği" },
-                        { left: "İsrafil", right: "Sur'a üfleyecek melek" }
-                    ],
-                    tf: [
-                        { s: "Meleklerin cinsiyeti yoktur.", a: true },
-                        { s: "Ahiret hayatı geçicidir.", a: false }
-                    ]
-                }
+                subjects: [
+                    { name: "Türkçe", icon: "📚", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Fiiller", body: "<p>İş (Kılış), Durum ve Oluş fiilleri olarak üçe ayrılır.</p>", tip: "Başına 'onu' gelebilenler İş fiilidir.", example: "Paslanmak -> Oluş fiili." }], tests: [{ q: "Hangisi oluş fiilidir?", opts: ["Koşmak", "Sararmak", "Okumak"], ans: 1 }] },
+                    { name: "Matematik", icon: "📐", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Tam Sayılar", body: "<p>Aynı işaretlilerin çarpımı (+), zıt işaretlilerin çarpımı (-)'dir.</p>", tip: "(-).(-) = (+)", example: "(-5) x (-4) = +20" }], tests: [{ q: "(-7) x (+3) sonucu kaçtır?", opts: ["-21", "+21", "-10"], ans: 0 }] },
+                    { name: "Fen Bilimleri", icon: "🔬", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Uzay Araştırmaları", body: "<p>Işık yılı mesafe birimidir. İMECE ve Türksat uydularımızdır.</p>", tip: "Nebulalar yıldızların doğum yeridir.", example: "Samanyolu Galaksisi." }], tests: [{ q: "Işık yılı neyi ölçer?", opts: ["Zaman", "Mesafe", "Hız"], ans: 1 }] },
+                    { name: "Sosyal Bilgiler", icon: "🌍", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: İletişim", body: "<p>Empati ve Ben Dili iletişimi güçlendirir.</p>", tip: "Tekzip düzeltme yazısıdır.", example: "Etkin dinleme önemlidir." }], tests: [{ q: "Kendini başkasının yerine koymaya ne denir?", opts: ["Empati", "Sempati", "Önyargı"], ans: 0 }] },
+                    { name: "İngilizce", icon: "🇬🇧", videoId: "fB4P6x5V9hY", units: [{ title: "Unit 1: Appearance & Personality", body: "<p>Dış görünüş ve kişilik özellikleri.</p>", tip: "Punctual = Dakik.", example: "He is more hardworking than Ali." }], tests: [{ q: "'Stubborn' ne demektir?", opts: ["Cömert", "İnatçı", "Çekingen"], ans: 1 }] },
+                    { name: "Din Kültürü", icon: "🕌", videoId: "fB4P6x5V9hY", units: [{ title: "1. Ünite: Melek ve Ahiret", body: "<p>Cebrail, Mikail, İsrafil, Azrail dört büyük melektir.</p>", tip: "Kiramen Katibin yazıcı meleklerdir.", example: "Melekler nurdan yaratılmıştır." }], tests: [{ q: "Doğa olaylarıyla görevli melek hangisidir?", opts: ["Mikail", "Cebrail", "İsrafil"], ans: 0 }] }
+                ],
+                exams: [
+                    { topic: "Matematik - Tam Sayılar", q: "(-6) x (-5) + (-10) işleminin sonucu kaçtır?", opts: ["+20", "-40", "+40"], ans: 0 },
+                    { topic: "Fen Bilimleri - Uzay", q: "Yıldızların doğum yeri olan gaz ve toz bulutlarına ne denir?", opts: ["Bulutsu (Nebula)", "Kuyruklu Yıldız", "Meteor"], ans: 0 },
+                    { topic: "Türkçe - Fiiller", q: "'Bütün gün koltukta uyudu.' cümlesindeki fiilin anlam özelliği nedir?", opts: ["İş", "Durum", "Oluş"], ans: 1 }
+                ]
             },
             8: {
-                "Türkçe (LGS)": {
-                    icon: "📚",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Fiilimsiler (Eylemsiler)",
-                            content: "<p><b>İsim-Fiil:</b> -ma, -ış, -mak | <b>Sıfat-Fiil:</b> -an, -ası, -mez, -ar, -dik, -ecek, -miş | <b>Zarf-Fiil:</b> -ken, -alı, -meden, -ince, -ip, -arak...</p>",
-                            tip: "Kalıcı isimlerle fiilimsileri karıştırma (Örn: 'Dondurma' kalıcı isimdir).",
-                            example: "'Koşarak geldi.' -> Zarf-Fiil."
-                        },
-                        {
-                            title: "2. Ünite: Cümlenin Ögeleri",
-                            content: "<p>Önce Yüklem, sonra Özne bulunur (YÖN kuralı). Tamlamalar ve deyimler bölünmez.</p>",
-                            tip: "Yükleme sorulan 'Ne, Kim' soruları Özneyi verir.",
-                            example: "'Öğrenciler bahçede top oynuyor.' -> Özne: Öğrenciler."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Aşağıdakilerden hangisi kalıcı isim olmuştur?", opts: ["Okumak", "Çakmak", "Gülerek"], ans: 1 },
-                        { q: "Cümlenin ögeleri bulunurken ilk hangi öge bulunur?", opts: ["Özne", "Nesne", "Yüklem"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "-ma, -ış, -mak", right: "İsim-Fiil ekleri" },
-                        { left: "-an, -ası, -mez, -ar, -dik, -ecek, -miş", right: "Sıfat-Fiil ekleri" },
-                        { left: "-ken, -alı, -ince, -arak", right: "Zarf-Fiil ekleri" }
-                    ],
-                    tf: [
-                        { s: "Fiilimsiler kip eki alarak yüklem olabilirler.", a: false },
-                        { s: "Cümlenin ögeleri bulunurken deyimler bölünmez.", a: true }
-                    ]
-                },
-                "Matematik (LGS)": {
-                    icon: "📐",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Çarpanlar ve Katlar (EBOB - EKOK)",
-                            content: "<p>Bütünden parçaya gidiliyorsa EBOB, parçadan bütüne gidiliyorsa EKOK kullanılır. 1'den başka ortak böleni olmayan sayılar Aralarında Asaldır.</p>",
-                            tip: "Ardışık iki doğal sayı her zaman aralarında asaldır (EBOB = 1).",
-                            example: "8 ve 9 aralarında asaldır; EKOK(8,9) = 72."
-                        },
-                        {
-                            title: "2. Ünite: Üslü İfadeler",
-                            content: "<p>Negatif üs sayıyı ters çevirir. Bilimsel gösterimde katsayı 1 ile 10 arasında olmalıdır.</p>",
-                            tip: "Tabanlar aynıysa çarpmada üsler toplanır.",
-                            example: "2^-3 = 1/8"
-                        }
-                    ],
-                    quiz: [
+                subjects: [
+                    { name: "Türkçe (LGS)", icon: "📚", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Fiilimsiler", body: "<p>İsim-fiil (-ma, -ış, -mak), Sıfat-fiil (-an, -ası, -mez, -ar, -dik, -ecek, -miş) ve Zarf-fiil ekleri.</p>", tip: "Kalıcı isimlerle fiilimsileri karıştırma!", example: "'Koşarak geldi.' -> Zarf-fiil." },
+                        { title: "2. Ünite: Cümlenin Ögeleri", body: "<p>Önce Yüklem, sonra Özne bulunur. Tamlamalar bölünmez.</p>", tip: "Yükleme sorulan 'Kim, Ne' soruları Özneyi verir.", example: "Öğrenciler bahçede oynuyor." }
+                    ], tests: [
+                        { q: "Hangisi kalıcı isim olmuştur?", opts: ["Okumak", "Dondurma", "Gülerek"], ans: 1 },
+                        { q: "Cümlenin ögeleri bulunurken ilk hangi öge bulunur?", opts: ["Özne", "Yüklem", "Nesne"], ans: 1 }
+                    ]},
+                    { name: "Matematik (LGS)", icon: "📐", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Çarpanlar ve Katlar", body: "<p>Bütünden parçaya EBOB, parçadan bütüne EKOK kullanılır. Ortak böleni sadece 1 olan sayılar aralarında asaldır.</p>", tip: "Ardışık sayılar her zaman aralarında asaldır.", example: "EBOB(12,18) = 6, EKOK(12,18) = 36." },
+                        { title: "2. Ünite: Üslü İfadeler", body: "<p>Negatif üs sayıyı ters çevirir. Bilimsel gösterim a x 10^n şeklindedir.</p>", tip: "0 hariç her sayının 0. kuvveti 1'dir.", example: "2^-3 = 1/8." }
+                    ], tests: [
                         { q: "Aralarında asal iki sayının EBOB'u kaçtır?", opts: ["0", "1", "Sayıların çarpımı"], ans: 1 },
-                        { q: "3^-2 ifadesinin değeri kaçtır?", opts: ["-9", "-6", "1/9"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "EBOB", right: "Bütünden parçaya bölme" },
-                        { left: "EKOK", right: "Parçadan bütüne birleştirme" },
-                        { left: "Aralarında Asal", right: "EBOB'ları 1 olan sayılar" }
-                    ],
-                    tf: [
-                        { s: "Aralarında asal sayıların kendilerinin de asal olması şarttır.", a: false },
-                        { s: "Sıfır hariç her sayının 0. kuvveti 1'dir.", a: true }
-                    ]
-                },
-                "Fen Bilimleri (LGS)": {
-                    icon: "🔬",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Mevsimler ve İklim",
-                            content: "<p>Mevsimlerin oluşum sebepleri: 1) Eksen eğikliği (23° 27') 2) Dünya'nın Güneş etrafında dolanması.</p>",
-                            tip: "21 Haziran'da Kuzey Yarım Küre'de Yaz, 21 Aralık'ta Kış başlar.",
-                            example: "21 Mart ve 23 Eylül ekinoks tarihleridir."
-                        },
-                        {
-                            title: "2. Ünite: DNA ve Genetik Kod",
-                            content: "<p>Büyükten küçüğe: Kromozom > DNA > Gen > Nükleotid (KeDiGeNi).</p>",
-                            tip: "A = T ve G = C eşleşmesi vardır.",
-                            example: "DNA'nın yapı birimi Nükleotid, görev birimi Gendir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "DNA'nın en küçük yapı birimi nedir?", opts: ["Gen", "Kromozom", "Nükleotid"], ans: 2 }
-                    ],
-                    matches: [
-                        { left: "21 Haziran", right: "Kuzey Yarım Küre'de en uzun gündüz" },
-                        { left: "21 Mart", right: "Ekinoks (Gece-Gündüz eşitliği)" },
-                        { left: "Nükleotid", right: "DNA'nın yapı birimi" }
-                    ],
-                    tf: [
-                        { s: "İklim dar bir bölgede kısa süreli hava olaylarıdır.", a: false },
-                        { s: "DNA kendini eşlerken fermuar gibi açılır.", a: true }
-                    ]
-                },
-                "T.C. İnkılap Tarihi": {
-                    icon: "🇹🇷",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Bir Kahraman Doğuyor",
-                            content: "<p>Fikir hayatını etkileyen şehirler: Selanik, Manastır, İstanbul, Sofya. İlk görev yeri Şam 5. Ordu'dur.</p>",
-                            tip: "Fransız İhtilali milliyetçilik akımını yaymıştır.",
-                            example: "Manastır Askeri İdadisi'nde tarih bilinci gelişti."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Mustafa Kemal'in ilk görev yeri neresidir?", opts: ["Selanik", "Şam (5. Ordu)", "Sofya"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Selanik", right: "Çok uluslu kültürü tanıdığı şehir" },
-                        { left: "Manastır", right: "Tarih bilincinin geliştiği şehir" },
-                        { left: "Sofya", right: "Diplomasi tecrübesi kazandığı şehir" }
-                    ],
-                    tf: [
-                        { s: "Sanayi İnkılabı sömürgeciliği hızlandırmıştır.", a: true },
-                        { s: "Mustafa Kemal Mahalle Mektebi'nden mezun olmuştur.", a: false }
-                    ]
-                },
-                "İngilizce (LGS)": {
-                    icon: "🇬🇧",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "Unit 1: Friendship (Arkadaşlık)",
-                            content: "<p>Davet kalıpları: Would you like to...? / How about...? Eş anlamlılar: Count on = Rely on = Trust (Güvenmek).</p>",
-                            tip: "Back up = Support (Desteklemek).",
-                            example: "True friends always back each other up."
-                        }
-                    ],
-                    quiz: [
-                        { q: "'Back up' ifadesinin eş anlamlısı nedir?", opts: ["Support", "Argue", "Refuse"], ans: 0 }
-                    ],
-                    matches: [
-                        { left: "Count on", right: "Güvenmek" },
-                        { left: "Get on well with", right: "İyi anlaşmak" },
-                        { left: "Laid-back", right: "Rahat, kaygısız" }
-                    ],
-                    tf: [
-                        { s: "'Slumber party' pijama partisi demektir.", a: true },
-                        { s: "'Apologize' davet etmek demektir.", a: false }
-                    ]
-                },
-                "Din Kültürü (LGS)": {
-                    icon: "🕌",
-                    bookUrl: "https://ders.eba.gov.tr/ders/proxy/VCollabPlayer_v0.0.1044/index.html#/main/curriculum/8?currType=1",
-                    units: [
-                        {
-                            title: "1. Ünite: Kader İnancı",
-                            content: "<p>Kader: Allah'ın planlaması. Kaza: Gerçekleşmesi. Evrensel yasalar: Fiziksel, Biyolojik ve Toplumsal yasalar.</p>",
-                            tip: "Tevekkül: Elinden geleni yapıp Allah'a güvenmek.",
-                            example: "Ayetel Kürsi Bakara Suresi 255. ayettir."
-                        }
-                    ],
-                    quiz: [
-                        { q: "Canlıların üremesi hangi yasa kapsamındadır?", opts: ["Fiziksel", "Biyolojik", "Toplumsal"], ans: 1 }
-                    ],
-                    matches: [
-                        { left: "Fiziksel Yasa", right: "Yer çekimi, suyun kaynaması" },
-                        { left: "Biyolojik Yasa", right: "Canlıların yapısı ve üremesi" },
-                        { left: "Tevekkül", right: "Çaba gösterip Allah'a güvenmek" }
-                    ],
-                    tf: [
-                        { s: "Tevekkül sadece dua edip beklemektir.", a: false },
-                        { s: "Ayetel Kürsi Bakara Suresi'ndedir.", a: true }
-                    ]
-                }
+                        { q: "4^-2 ifadesinin değeri kaçtır?", opts: ["-16", "1/16", "-8"], ans: 1 }
+                    ]},
+                    { name: "Fen Bilimleri (LGS)", icon: "🔬", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Mevsimler ve İklim", body: "<p>Eksen eğikliği (23° 27') ve Dünya'nın Güneş etrafında dolanması mevsimleri oluşturur.</p>", tip: "21 Haziran Kuzey Yarım Küre'de en uzun gündüzdür.", example: "21 Mart ve 23 Eylül ekinokstur." },
+                        { title: "2. Ünite: DNA ve Genetik Kod", body: "<p>Kromozom > DNA > Gen > Nükleotid (KeDiGeNi). A=T ve G=C eşleşmesi vardır.</p>", tip: "Nükleotid DNA'nın en küçük yapı birimidir.", example: "DNA kendini eşleyebilir." }
+                    ], tests: [
+                        { q: "DNA'nın en küçük yapı birimi nedir?", opts: ["Gen", "Nükleotid", "Kromozom"], ans: 1 }
+                    ]},
+                    { name: "T.C. İnkılap Tarihi", icon: "🇹🇷", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Bir Kahraman Doğuyor", body: "<p>Selanik, Manastır, İstanbul ve Sofya Mustafa Kemal'in fikir hayatını şekillendirmiştir.</p>", tip: "İlk görev yeri Şam 5. Ordu'dur.", example: "Manastır Askeri İdadisi'nde tarih bilinci gelişti." }
+                    ], tests: [
+                        { q: "Mustafa Kemal'in ilk görev yeri neresidir?", opts: ["Selanik", "Şam", "Sofya"], ans: 1 }
+                    ]},
+                    { name: "İngilizce (LGS)", icon: "🇬🇧", videoId: "fB4P6x5V9hY", units: [
+                        { title: "Unit 1: Friendship", body: "<p>Count on = Trust (Güvenmek), Back up = Support (Desteklemek).</p>", tip: "Would you like to...? davet kalıbıdır.", example: "True friends back each other up." }
+                    ], tests: [
+                        { q: "'Count on' ne demektir?", opts: ["Güvenmek", "Tartışmak", "Reddetmek"], ans: 0 }
+                    ]},
+                    { name: "Din Kültürü (LGS)", icon: "🕌", videoId: "fB4P6x5V9hY", units: [
+                        { title: "1. Ünite: Kader İnancı", body: "<p>Evrensel yasalar: Fiziksel, Biyolojik ve Toplumsal yasalar.</p>", tip: "Tevekkül: Çaba gösterip Allah'a güvenmek.", example: "Ayetel Kürsi Bakara 255." }
+                    ], tests: [
+                        { q: "Suyun 100 derecede kaynaması hangi yasadır?", opts: ["Fiziksel", "Biyolojik", "Toplumsal"], ans: 0 }
+                    ]}
+                ],
+                exams: [
+                    { topic: "Matematik - Çarpanlar ve Katlar", q: "Aralarında asal iki sayının çarpımı 60 ise EKOK'ları kaçtır?", opts: ["1", "30", "60"], ans: 2 },
+                    { topic: "Fen Bilimleri - Mevsimler", q: "21 Aralık tarihinde Kuzey Yarım Küre'de hangi mevsim başlar?", opts: ["Yaz", "Kış", "İlkbahar"], ans: 1 },
+                    { topic: "Türkçe - Fiilimsiler", q: "'Gülerek yanımıza yaklaştı.' cümlesindeki fiilimsi türü nedir?", opts: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"], ans: 2 },
+                    { topic: "İnkılap Tarihi - Uyanan Avrupa", q: "Osmanlı Devleti'ndeki azınlık isyanlarını tetikleyen gelişme hangisidir?", opts: ["Sanayi İnkılabı", "Fransız İhtilali", "Coğrafi Keşifler"], ans: 1 }
+                ]
             }
         };
 
-        let currentGrade = 5;
-        let currentSubject = "";
-        let currentUnitIdx = 0;
-        let totalScore = parseInt(localStorage.getItem('ortamokulum_score') || '0');
-        let quizIndex = 0;
-        let tfIndex = 0;
-        let selectedLeft = null;
-        let matchedCount = 0;
-        let timerInterval = null;
-        let timeLeft = 25 * 60;
+        const matchPairsPool = [
+            { l: "EBOB", r: "Bütünden parçaya bölme problemleri" },
+            { l: "Ekinoks", r: "Gece ve gündüz süresinin eşit olması" },
+            { l: "Empati", r: "Kendini başkasının yerine koyma" },
+            { l: "Nükleotid", r: "DNA'nın en küçük yapı birimi" },
+            { l: "Tevekkül", r: "Elinden geleni yapıp Allah'a güvenmek" }
+        ];
 
-        updateScoreUI();
+        // --- UYGULAMA DURUMU (LOCALSTORAGE KAYITLI) ---
+        let state = {
+            grade: parseInt(localStorage.getItem('oo_grade') || '8'),
+            points: parseInt(localStorage.getItem('oo_points') || '0'),
+            totalQ: parseInt(localStorage.getItem('oo_totalQ') || '0'),
+            correctQ: parseInt(localStorage.getItem('oo_correctQ') || '0'),
+            plans: JSON.parse(localStorage.getItem('oo_plans') || '[{"day":"Pazartesi","sub":"Matematik","task":"Konu Özeti + 20 Soru","done":false},{"day":"Salı","sub":"Fen Bilimleri","task":"Video Ders + Deneme","done":false}]')
+        };
 
-        function addScore(points) {
-            totalScore += points;
-            localStorage.setItem('ortamokulum_score', totalScore);
-            updateScoreUI();
+        let activeSubObj = null;
+        let lessonTestIdx = 0;
+        let examTimerInt = null;
+        let examSeconds = 15 * 60;
+        let pomoInt = null;
+        let pomoSec = 25 * 60;
+        let selectedLeftCard = null;
+        let gameMatched = 0;
+
+        function saveState() {
+            localStorage.setItem('oo_grade', state.grade);
+            localStorage.setItem('oo_points', state.points);
+            localStorage.setItem('oo_totalQ', state.totalQ);
+            localStorage.setItem('oo_correctQ', state.correctQ);
+            localStorage.setItem('oo_plans', JSON.stringify(state.plans));
+            refreshStatsUI();
         }
 
-        function updateScoreUI() {
-            document.getElementById('global-score').innerText = totalScore;
-            let rank = "Çaylak Kaşif";
-            if (totalScore >= 100) rank = "Okul Birincisi 🥇";
-            else if (totalScore >= 50) rank = "Bilgi Avcısı 🥈";
-            else if (totalScore >= 10) rank = "Çalışkan Öğrenci 🥉";
-            document.getElementById('student-rank').innerText = `${rank} (${totalScore} Puan)`;
-
-            if (totalScore >= 10) document.getElementById('badge-1').className = "px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
-            if (totalScore >= 50) document.getElementById('badge-2').className = "px-3 py-1.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300";
-            if (totalScore >= 100) document.getElementById('badge-3').className = "px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+        function recordPoints(pts) {
+            state.points += pts;
+            saveState();
         }
 
-        function selectGrade(grade) {
-            currentGrade = grade;
-            document.getElementById('selected-grade-label').innerText = `${grade}. Sınıf`;
-            const grid = document.getElementById('subjects-grid');
-            grid.innerHTML = "";
+        function refreshStatsUI() {
+            document.getElementById('header-points').innerText = state.points;
+            document.getElementById('stat-total-q').innerText = state.totalQ;
+            document.getElementById('stat-correct-q').innerText = state.correctQ;
+            const acc = state.totalQ > 0 ? Math.round((state.correctQ / state.totalQ) * 100) : 0;
+            document.getElementById('stat-accuracy').innerText = `%${acc}`;
+            document.getElementById('stat-plans').innerText = state.plans.filter(p => p.done).length;
 
-            const subjects = curriculumData[grade];
-            Object.keys(subjects).forEach(subName => {
-                const sub = subjects[subName];
-                grid.innerHTML += `
-                    <div onclick="openSubject('${subName}')" class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 card-hover cursor-pointer flex items-start gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-3xl shrink-0">${sub.icon}</div>
+            document.querySelectorAll('.g-pill').forEach(p => {
+                p.className = "g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:bg-white/60";
+            });
+            const activePill = document.getElementById(`g-pill-${state.grade}`);
+            if (activePill) activePill.className = "g-pill px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-indigo-600 text-white shadow-sm";
+
+            const gradeLabel = state.grade === 8 ? "8. Sınıf (LGS)" : `${state.grade}. Sınıf`;
+            document.getElementById('dash-grade-badge').innerText = `${gradeLabel} Öğrenci Paneli`;
+            document.getElementById('lessons-title').innerText = `${gradeLabel} Dersleri`;
+            document.getElementById('exam-title').innerText = `${gradeLabel} Genel Tarama Denemesi`;
+        }
+
+        function changeGlobalGrade(g) {
+            state.grade = g;
+            saveState();
+            renderSubjectsGrid();
+            document.getElementById('active-lesson-box').classList.add('hidden');
+            resetExamUI();
+        }
+
+        function switchMainView(viewName) {
+            document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const navBtn = document.getElementById(`nav-${viewName}`);
+            if (navBtn) navBtn.classList.add('active');
+
+            if (viewName === 'lessons') renderSubjectsGrid();
+            if (viewName === 'planner') renderPlanner();
+            if (viewName === 'games') setupMatchingArena();
+        }
+
+        // --- DERSLER & İÇERİK ---
+        function renderSubjectsGrid() {
+            const container = document.getElementById('subjects-container');
+            container.innerHTML = "";
+            const list = db[state.grade].subjects;
+            list.forEach((sub, idx) => {
+                container.innerHTML += `
+                    <div onclick="openLessonBox(${idx})" class="bg-white p-5 rounded-2xl border border-slate-200/80 card-hover cursor-pointer flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-2xl shrink-0">${sub.icon}</div>
                         <div>
-                            <h4 class="text-xl font-black text-slate-800">${subName}</h4>
-                            <p class="text-xs font-bold text-indigo-600 mt-1">${sub.units.length} Ünite • Video & Oyun</p>
-                            <div class="flex flex-wrap gap-1.5 mt-3">
-                                <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">📖 Konu</span>
-                                <span class="text-[11px] font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md">🎥 Video</span>
-                                <span class="text-[11px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md">🎮 3 Oyun</span>
-                                <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">📚 Kitap</span>
-                            </div>
+                            <h4 class="font-extrabold text-base text-slate-900">${sub.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${sub.units.length} Ünite • Video & Test</p>
                         </div>
                     </div>
                 `;
             });
-
-            document.getElementById('subjects-section').classList.remove('hidden');
-            document.getElementById('lesson-workspace').classList.add('hidden');
-            document.getElementById('subjects-section').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function openSubject(subName) {
-            currentSubject = subName;
-            const sub = curriculumData[currentGrade][subName];
+        function openLessonBox(subIdx) {
+            activeSubObj = db[state.grade].subjects[subIdx];
+            document.getElementById('al-grade').innerText = state.grade === 8 ? "8. Sınıf (LGS)" : `${state.grade}. Sınıf`;
+            document.getElementById('al-subject').innerText = `${activeSubObj.icon} ${activeSubObj.name}`;
 
-            document.getElementById('ws-grade').innerText = `${currentGrade}. Sınıf`;
-            document.getElementById('ws-subject').innerText = `${sub.icon} ${subName}`;
-            document.getElementById('book-heading').innerText = `${currentGrade}. Sınıf ${subName} MEB Ders Kitabı`;
-            document.getElementById('book-card-grade').innerText = `${currentGrade}. Sınıf Müfredatı`;
-            document.getElementById('meb-direct-link').href = sub.bookUrl;
-
-            const unitBtns = document.getElementById('unit-buttons');
-            unitBtns.innerHTML = "";
-            sub.units.forEach((u, idx) => {
-                unitBtns.innerHTML += `
-                    <button onclick="loadUnit(${idx})" id="u-btn-${idx}" class="u-btn px-4 py-2 rounded-xl font-bold text-sm border transition ${idx === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-                        ${u.title}
-                    </button>
-                `;
+            const uTabs = document.getElementById('al-unit-tabs');
+            uTabs.innerHTML = "";
+            activeSubObj.units.forEach((u, i) => {
+                uTabs.innerHTML += `<button onclick="selectLessonUnit(${i})" id="al-utab-${i}" class="al-utab px-3.5 py-2 rounded-xl text-xs font-extrabold border ${i === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">${u.title}</button>`;
             });
 
-            loadUnit(0);
-            quizIndex = 0;
-            loadQuiz();
-            initMatchGame();
-            tfIndex = 0;
-            loadTF();
+            selectLessonUnit(0);
+            lessonTestIdx = 0;
+            renderLessonTest();
+            switchLessonSubTab('ozet');
 
-            document.getElementById('subjects-section').classList.add('hidden');
-            document.getElementById('lesson-workspace').classList.remove('hidden');
-            setWorkspaceTab('konu');
-            document.getElementById('lesson-workspace').scrollIntoView({ behavior: 'smooth' });
+            const box = document.getElementById('active-lesson-box');
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function loadUnit(idx) {
-            currentUnitIdx = idx;
-            const sub = curriculumData[currentGrade][currentSubject];
-            const unit = sub.units[idx];
-
-            document.querySelectorAll('.u-btn').forEach((b, i) => {
-                b.className = i === idx
-                    ? "u-btn px-4 py-2 rounded-xl font-bold text-sm border transition bg-indigo-600 text-white border-indigo-600"
-                    : "u-btn px-4 py-2 rounded-xl font-bold text-sm border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
+        function selectLessonUnit(uIdx) {
+            const u = activeSubObj.units[uIdx];
+            document.querySelectorAll('.al-utab').forEach((b, i) => {
+                b.className = i === uIdx ? "al-utab px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-indigo-600 text-white border-indigo-600" : "al-utab px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-white text-slate-700 border-slate-200";
             });
+            document.getElementById('al-unit-title').innerText = u.title;
+            document.getElementById('al-unit-body').innerHTML = u.body;
+            document.getElementById('al-unit-tip').innerText = u.tip;
+            document.getElementById('al-unit-example').innerText = u.example;
 
-            document.getElementById('unit-badge').innerText = `${idx + 1}. Ünite Özeti`;
-            document.getElementById('unit-title').innerText = unit.title;
-            document.getElementById('unit-content').innerHTML = unit.content;
-            document.getElementById('unit-tip').innerText = unit.tip;
-            document.getElementById('unit-example').innerText = unit.example;
-
-            const cleanTopic = unit.title.replace(/^\d+\.\s*Ünite:\s*/i, '').replace(/^Unit\s*\d+:\s*/i, '');
-            const searchQuery = encodeURIComponent(`${currentGrade}. sınıf ${currentSubject} ${cleanTopic} konu anlatımı`);
-            document.getElementById('video-title').innerText = `${currentGrade}. Sınıf ${currentSubject} - ${cleanTopic}`;
-            document.getElementById('youtube-search-link').href = `https://www.youtube.com/results?search_query=${searchQuery}`;
+            document.getElementById('al-video-heading').innerText = `${activeSubObj.name} - ${u.title}`;
+            document.getElementById('al-video-frame').src = `https://www.youtube.com/embed/${activeSubObj.videoId}?rel=0`;
         }
 
-        function setWorkspaceTab(tabName) {
-            document.querySelectorAll('.ws-panel').forEach(p => p.classList.add('hidden'));
-            document.querySelectorAll('.ws-tab').forEach(t => {
-                t.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
-                if (t.id === 'btn-tab-video') {
-                    t.className = "ws-tab bg-rose-50 text-rose-700 hover:bg-rose-100 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-rose-200 transition";
-                } else if (t.id === 'btn-tab-kitap') {
-                    t.className = "ws-tab bg-emerald-50 text-emerald-800 hover:bg-emerald-100 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-emerald-200 transition";
-                } else {
-                    t.className = "ws-tab bg-white text-slate-700 hover:bg-indigo-50 px-4 py-2.5 rounded-xl font-extrabold text-sm border border-slate-200 transition";
-                }
-            });
-
-            document.getElementById(`panel-${tabName}`).classList.remove('hidden');
-            const activeTab = document.getElementById(`btn-tab-${tabName}`);
-            activeTab.className = "ws-tab bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-sm transition shadow-sm";
-        }
-
-        function loadQuiz() {
-            const questions = curriculumData[currentGrade][currentSubject].quiz;
-            const qObj = questions[quizIndex];
-            document.getElementById('quiz-progress').innerText = `${quizIndex + 1}/${questions.length}`;
-            document.getElementById('quiz-q').innerText = qObj.q;
-            document.getElementById('quiz-msg').innerText = "";
-
-            const optsDiv = document.getElementById('quiz-opts');
-            optsDiv.innerHTML = "";
-            qObj.opts.forEach((opt, i) => {
-                optsDiv.innerHTML += `
-                    <button onclick="checkQuiz(${i})" class="w-full text-left bg-white hover:bg-indigo-100 border-2 border-indigo-100 font-bold p-4 rounded-2xl text-slate-800 transition flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-black">${String.fromCharCode(65 + i)}</span>
-                        <span>${opt}</span>
-                    </button>
-                `;
-            });
-        }
-
-        function checkQuiz(selected) {
-            const questions = curriculumData[currentGrade][currentSubject].quiz;
-            const msg = document.getElementById('quiz-msg');
-            if (selected === questions[quizIndex].ans) {
-                msg.innerText = "🎉 Tebrikler! Doğru Cevap (+10 Puan)";
-                msg.className = "mt-4 text-center font-extrabold text-base text-emerald-600";
-                addScore(10);
+        function loadCustomLessonVideo() {
+            const url = document.getElementById('al-custom-url').value.trim();
+            const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([^&\n?#]+)/);
+            const id = m ? m[1] : (url.length === 11 ? url : "");
+            if (id) {
+                document.getElementById('al-video-frame').src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+                document.getElementById('al-custom-url').value = "";
             } else {
-                msg.innerText = "❌ Yanlış cevap, tekrar dene!";
-                msg.className = "mt-4 text-center font-extrabold text-base text-rose-600";
+                alert("Geçerli bir YouTube video linki giriniz.");
             }
         }
 
-        function nextQuizQuestion() {
-            const questions = curriculumData[currentGrade][currentSubject].quiz;
-            quizIndex = (quizIndex + 1) % questions.length;
-            loadQuiz();
+        function switchLessonSubTab(tab) {
+            document.querySelectorAll('.lpanel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.lsub-btn').forEach(b => b.className = "lsub-btn bg-white/10 text-white px-4 py-2 rounded-xl text-xs font-extrabold");
+            document.getElementById(`lpanel-${tab}`).classList.remove('hidden');
+            document.getElementById(`lsub-${tab}`).className = "lsub-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold";
         }
 
-        function initMatchGame() {
-            const pairs = curriculumData[currentGrade][currentSubject].matches;
-            selectedLeft = null;
-            matchedCount = 0;
-            document.getElementById('match-status').innerText = "";
+        function renderLessonTest() {
+            const tests = activeSubObj.tests;
+            const q = tests[lessonTestIdx];
+            document.getElementById('al-q-counter').innerText = `${lessonTestIdx + 1} / ${tests.length}`;
+            document.getElementById('al-q-text').innerText = q.q;
+            document.getElementById('al-q-feedback').innerText = "";
 
-            const leftDiv = document.getElementById('match-left');
-            const rightDiv = document.getElementById('match-right');
-            leftDiv.innerHTML = "";
-            rightDiv.innerHTML = "";
-
-            const shuffledRight = [...pairs].sort(() => Math.random() - 0.5);
-
-            pairs.forEach((p, idx) => {
-                leftDiv.innerHTML += `
-                    <button onclick="selectLeftItem(${idx}, this)" class="match-l w-full p-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 font-extrabold text-indigo-900 text-left transition">
-                        ${p.left}
-                    </button>
-                `;
-            });
-
-            shuffledRight.forEach((p) => {
-                const origIdx = pairs.findIndex(item => item.left === p.left);
-                rightDiv.innerHTML += `
-                    <button onclick="selectRightItem(${origIdx}, this)" class="match-r w-full p-4 rounded-2xl bg-white hover:bg-purple-50 border-2 border-slate-200 font-bold text-slate-700 text-left transition">
-                        ${p.right}
-                    </button>
-                `;
+            const opts = document.getElementById('al-q-options');
+            opts.innerHTML = "";
+            q.opts.forEach((o, i) => {
+                opts.innerHTML += `<button onclick="answerLessonTest(${i})" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition">${String.fromCharCode(65 + i)}) ${o}</button>`;
             });
         }
 
-        function selectLeftItem(idx, btn) {
-            if (btn.disabled) return;
-            document.querySelectorAll('.match-l').forEach(b => b.classList.remove('ring-4', 'ring-indigo-400'));
-            btn.classList.add('ring-4', 'ring-indigo-400');
-            selectedLeft = { idx, btn };
-        }
-
-        function selectRightItem(idx, btn) {
-            if (!selectedLeft || btn.disabled) return;
-            if (selectedLeft.idx === idx) {
-                selectedLeft.btn.className = "match-l w-full p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 font-extrabold text-emerald-800 text-left opacity-70";
-                btn.className = "match-r w-full p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 font-bold text-emerald-800 text-left opacity-70";
-                selectedLeft.btn.disabled = true;
-                btn.disabled = true;
-                selectedLeft = null;
-                matchedCount++;
-                addScore(5);
-
-                const totalPairs = curriculumData[currentGrade][currentSubject].matches.length;
-                if (matchedCount === totalPairs) {
-                    document.getElementById('match-status').innerText = "🏆 Harika! Tüm kavramları doğru eşleştirdin (+15 Bonus Puan)!";
-                    addScore(15);
-                }
+        function answerLessonTest(i) {
+            const q = activeSubObj.tests[lessonTestIdx];
+            const fb = document.getElementById('al-q-feedback');
+            state.totalQ++;
+            if (i === q.ans) {
+                state.correctQ++;
+                state.points += 10;
+                fb.innerText = "✓ Doğru Cevap! (+10 Puan)";
+                fb.className = "text-sm font-extrabold text-center text-emerald-600";
             } else {
-                btn.classList.add('border-rose-500', 'bg-rose-50');
-                setTimeout(() => btn.classList.remove('border-rose-500', 'bg-rose-50'), 500);
+                fb.innerText = "✕ Yanlış Cevap, tekrar dene!";
+                fb.className = "text-sm font-extrabold text-center text-rose-600";
             }
+            saveState();
         }
 
-        function loadTF() {
-            const list = curriculumData[currentGrade][currentSubject].tf;
-            document.getElementById('tf-statement').innerText = list[tfIndex].s;
-            document.getElementById('tf-feedback').innerText = "";
+        function nextLessonTestQ() {
+            lessonTestIdx = (lessonTestIdx + 1) % activeSubObj.tests.length;
+            renderLessonTest();
         }
 
-        function answerTF(userAns) {
-            const list = curriculumData[currentGrade][currentSubject].tf;
-            const fb = document.getElementById('tf-feedback');
-            if (userAns === list[tfIndex].a) {
-                fb.innerText = "✅ Süper! Doğru bildin (+5 Puan)";
-                fb.className = "mt-5 font-extrabold text-base text-emerald-600";
-                addScore(5);
-            } else {
-                fb.innerText = "❌ Dikkat! Bu ifade tam tersi olmalıydı.";
-                fb.className = "mt-5 font-extrabold text-base text-rose-600";
-            }
-            setTimeout(() => {
-                tfIndex = (tfIndex + 1) % list.length;
-                loadTF();
-            }, 1300);
+        // --- DENEME SINAVI MERKEZİ ---
+        function resetExamUI() {
+            clearInterval(examTimerInt);
+            examSeconds = 15 * 60;
+            document.getElementById('exam-timer').innerText = "15:00";
+            document.getElementById('exam-start-screen').classList.remove('hidden');
+            document.getElementById('exam-questions-area').classList.add('hidden');
+            document.getElementById('exam-result-screen').classList.add('hidden');
         }
 
-        function backToSubjects() {
-            document.getElementById('lesson-workspace').classList.add('hidden');
-            document.getElementById('subjects-section').classList.remove('hidden');
-        }
+        function startMockExam() {
+            document.getElementById('exam-start-screen').classList.add('hidden');
+            document.getElementById('exam-result-screen').classList.add('hidden');
+            document.getElementById('exam-questions-area').classList.remove('hidden');
 
-        function goHome() {
-            document.getElementById('subjects-section').classList.add('hidden');
-            document.getElementById('lesson-workspace').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+            const questions = db[state.grade].exams;
+            const listDiv = document.getElementById('exam-questions-list');
+            listDiv.innerHTML = "";
 
-        function openToolModal(type) {
-            document.getElementById('tool-modal').classList.remove('hidden');
-            document.getElementById('tool-modal').classList.add('flex');
-            document.getElementById('modal-lgs').classList.add('hidden');
-            document.getElementById('modal-pomodoro').classList.add('hidden');
-            document.getElementById(`modal-${type}`).classList.remove('hidden');
-        }
+            questions.forEach((item, idx) => {
+                let optsHtml = "";
+                item.opts.forEach((opt, oIdx) => {
+                    optsHtml += `
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-bold">
+                            <input type="radio" name="exam-q-${idx}" value="${oIdx}" class="accent-indigo-600">
+                            <span>${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+                        </label>
+                    `;
+                });
+                listDiv.innerHTML += `
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-3">
+                        <span class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">${item.topic}</span>
+                        <p class="font-extrabold text-sm text-slate-900">${idx + 1}. ${item.q}</p>
+                        <div class="space-y-2">${optsHtml}</div>
+                    </div>
+                `;
+            });
 
-        function closeToolModal() {
-            document.getElementById('tool-modal').classList.add('hidden');
-            document.getElementById('tool-modal').classList.remove('flex');
-        }
-
-        function calculateLGS() {
-            const tr = parseFloat(document.getElementById('net-tr').value) || 0;
-            const mat = parseFloat(document.getElementById('net-mat').value) || 0;
-            const fen = parseFloat(document.getElementById('net-fen').value) || 0;
-            const sozel = parseFloat(document.getElementById('net-sozel').value) || 0;
-            const puan = Math.min(500, (194.5 + (tr * 4.3) + (mat * 4.5) + (fen * 4.1) + (sozel * 1.6))).toFixed(2);
-            document.getElementById('lgs-result').innerText = `Tahmini LGS Puanın: ${puan} / 500`;
-        }
-
-        function startTimer() {
-            if (timerInterval) return;
-            timerInterval = setInterval(() => {
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                    alert("Tebrikler! 25 dakikalık çalışma seansını tamamladın (+20 Puan)!");
-                    addScore(20);
-                    return;
-                }
-                timeLeft--;
-                const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-                const s = String(timeLeft % 60).padStart(2, '0');
-                document.getElementById('timer-display').innerText = `${m}:${s}`;
+            clearInterval(examTimerInt);
+            examSeconds = 15 * 60;
+            examTimerInt = setInterval(() => {
+                examSeconds--;
+                if (examSeconds <= 0) finishMockExam();
+                const m = String(Math.floor(examSeconds / 60)).padStart(2, '0');
+                const s = String(examSeconds % 60).padStart(2, '0');
+                document.getElementById('exam-timer').innerText = `${m}:${s}`;
             }, 1000);
         }
 
-        function resetTimer() {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timeLeft = 25 * 60;
-            document.getElementById('timer-display').innerText = "25:00";
+        function finishMockExam() {
+            clearInterval(examTimerInt);
+            const questions = db[state.grade].exams;
+            let correct = 0;
+            let wrong = 0;
+            let weakList = [];
+
+            questions.forEach((item, idx) => {
+                const chosen = document.querySelector(`input[name="exam-q-${idx}"]:checked`);
+                state.totalQ++;
+                if (chosen && parseInt(chosen.value) === item.ans) {
+                    correct++;
+                    state.correctQ++;
+                } else {
+                    wrong++;
+                    weakList.push(item.topic);
+                }
+            });
+
+            const net = Math.max(0, (correct - (wrong * 0.33))).toFixed(2);
+            state.points += correct * 15;
+            saveState();
+
+            document.getElementById('res-correct').innerText = correct;
+            document.getElementById('res-wrong').innerText = wrong;
+            document.getElementById('res-net').innerText = net;
+
+            const weakDiv = document.getElementById('res-weak-topics');
+            if (weakList.length === 0) {
+                weakDiv.innerHTML = "<p class='font-extrabold text-emerald-600'>🎉 Tebrikler! Tüm soruları doğru yanıtladın, eksik konun bulunmuyor.</p>";
+            } else {
+                weakDiv.innerHTML = `<p class='font-extrabold text-rose-600 mb-1'>📌 Tekrar Etmen Gereken Konular:</p>` + weakList.map(w => `<p>• ${w}</p>`).join('');
+            }
+
+            document.getElementById('exam-questions-area').classList.add('hidden');
+            document.getElementById('exam-result-screen').classList.remove('hidden');
         }
+
+        // --- ÇALIŞMA PLANLAYICI ---
+        function renderPlanner() {
+            const list = document.getElementById('planner-list');
+            list.innerHTML = "";
+            state.plans.forEach((p, idx) => {
+                list.innerHTML += `
+                    <div class="flex items-center justify-between p-4 rounded-2xl border ${p.done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'}">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePlan(${idx})" class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                            <div>
+                                <span class="text-[11px] font-extrabold text-indigo-600 uppercase">${p.day} • ${p.sub}</span>
+                                <p class="text-sm font-bold ${p.done ? 'line-through text-slate-400' : 'text-slate-800'}">${p.task}</p>
+                            </div>
+                        </div>
+                        <button onclick="deletePlan(${idx})" class="text-xs font-bold text-rose-500 hover:underline">Sil</button>
+                    </div>
+                `;
+            });
+        }
+
+        function addStudyPlan() {
+            const day = document.getElementById('plan-day').value;
+            const sub = document.getElementById('plan-subject').value;
+            const task = document.getElementById('plan-task').value.trim();
+            if (!task) return;
+            state.plans.push({ day, sub, task, done: false });
+            document.getElementById('plan-task').value = "";
+            saveState();
+            renderPlanner();
+        }
+
+        function togglePlan(idx) {
+            state.plans[idx].done = !state.plans[idx].done;
+            if (state.plans[idx].done) state.points += 10;
+            saveState();
+            renderPlanner();
+        }
+
+        function deletePlan(idx) {
+            state.plans.splice(idx, 1);
+            saveState();
+            renderPlanner();
+        }
+
+        // --- EĞİTİCİ OYUN ATÖLYESİ ---
+        function setupMatchingArena() {
+            selectedLeftCard = null;
+            gameMatched = 0;
+            document.getElementById('game-msg').innerText = "";
+            const lCol = document.getElementById('game-left-col');
+            const rCol = document.getElementById('game-right-col');
+            lCol.innerHTML = "";
+            rCol.innerHTML = "";
+
+            const shuffled = [...matchPairsPool].sort(() => Math.random() - 0.5);
+            matchPairsPool.forEach((p, idx) => {
+                lCol.innerHTML += `<button onclick="pickLeft(${idx}, this)" class="g-left w-full p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-left font-extrabold text-xs text-indigo-950 transition">${p.l}</button>`;
+            });
+            shuffled.forEach((p) => {
+                const origIdx = matchPairsPool.findIndex(x => x.l === p.l);
+                rCol.innerHTML += `<button onclick="pickRight(${origIdx}, this)" class="g-right w-full p-4 rounded-2xl bg-white border-2 border-slate-200 text-left font-bold text-xs text-slate-700 transition">${p.r}</button>`;
+            });
+        }
+
+        function pickLeft(idx, btn) {
+            if (btn.disabled) return;
+            document.querySelectorAll('.g-left').forEach(b => b.classList.remove('ring-2', 'ring-indigo-600'));
+            btn.classList.add('ring-2', 'ring-indigo-600');
+            selectedLeftCard = { idx, btn };
+        }
+
+        function pickRight(idx, btn) {
+            if (!selectedLeftCard || btn.disabled) return;
+            if (selectedLeftCard.idx === idx) {
+                selectedLeftCard.btn.className = "g-left w-full p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-left font-extrabold text-xs text-emerald-900 opacity-75";
+                btn.className = "g-right w-full p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-left font-bold text-xs text-emerald-900 opacity-75";
+                selectedLeftCard.btn.disabled = true;
+                btn.disabled = true;
+                selectedLeftCard = null;
+                gameMatched++;
+                recordPoints(5);
+                if (gameMatched === matchPairsPool.length) {
+                    document.getElementById('game-msg').innerText = "🏆 Harika! Tüm kavramları eşleştirdin (+15 Bonus Puan)!";
+                    recordPoints(15);
+                }
+            } else {
+                btn.classList.add('border-rose-500');
+                setTimeout(() => btn.classList.remove('border-rose-500'), 400);
+            }
+        }
+
+        // --- LGS PUAN & POMODORO ---
+        function runLGSCalc() {
+            const tr = parseFloat(document.getElementById('calc-tr').value) || 0;
+            const mat = parseFloat(document.getElementById('calc-mat').value) || 0;
+            const fen = parseFloat(document.getElementById('calc-fen').value) || 0;
+            const soz = parseFloat(document.getElementById('calc-soz').value) || 0;
+            const score = Math.min(500, (194.5 + (tr * 4.3) + (mat * 4.5) + (fen * 4.1) + (soz * 1.6))).toFixed(2);
+            document.getElementById('calc-output').innerText = `Tahmini LGS Puanın: ${score} / 500`;
+        }
+
+        function startPomo() {
+            if (pomoInt) return;
+            pomoInt = setInterval(() => {
+                pomoSec--;
+                if (pomoSec <= 0) {
+                    clearInterval(pomoInt);
+                    pomoInt = null;
+                    alert("Tebrikler! 25 dakikalık etüt tamamlandı (+20 Puan).");
+                    recordPoints(20);
+                    return;
+                }
+                const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+                const s = String(pomoSec % 60).padStart(2, '0');
+                document.getElementById('pomo-clock').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function resetPomo() {
+            clearInterval(pomoInt);
+            pomoInt = null;
+            pomoSec = 25 * 60;
+            document.getElementById('pomo-clock').innerText = "25:00";
+        }
+
+        // Başlangıç Ayarları
+        refreshStatsUI();
+        renderSubjectsGrid();
     </script>
 </body>
 </html>

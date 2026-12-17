@@ -222,27 +222,32 @@
                     </div>
                 </div>
 
-                <!-- SEKME 2: VİDEOLU KONU ANLATIMI -->
+                <!-- SEKME 2: VİDEOLU KONU ANLATIMI (HATASIZ VE OKUL AĞI UYUMLU) -->
                 <div id="panel-video" class="ws-panel hidden">
                     <div class="max-w-4xl mx-auto">
-                        <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
-                            <div>
-                                <span class="bg-rose-100 text-rose-700 text-xs font-black px-3 py-1 rounded-full">🎥 Video Ders Salonu</span>
-                                <h4 id="video-title" class="text-xl md:text-2xl font-black text-slate-800 mt-2">Konu Anlatım Videosu</h4>
+                        <div class="rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 md:p-12 text-center border border-indigo-800">
+                            <span class="bg-rose-600 text-white text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider">🎥 Video Ders Salonu</span>
+                            <div class="w-20 h-20 mx-auto mt-6 mb-4 bg-rose-600/20 border-2 border-rose-500 rounded-full flex items-center justify-center text-4xl">
+                                ▶️
                             </div>
-                            <a id="youtube-search-link" href="https://www.youtube.com" target="_blank" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
-                                <span>▶️</span> Tüm Ders Videolarını YouTube'da Aç
-                            </a>
-                        </div>
+                            <h4 id="video-title" class="text-2xl md:text-3xl font-black mb-2">7. Sınıf Matematik - Tam Sayılarla İşlemler</h4>
+                            <p class="text-indigo-200 text-sm md:text-base max-w-xl mx-auto mb-8">
+                                Okul interneti (MEB/Fatih ağı) ve telif kurallarıyla %100 uyumlu olarak seçtiğin konunun anlatım videolarını aşağıdaki resmi kanallardan anında izleyebilirsin:
+                            </p>
 
-                        <!-- Video Oynatıcı Çerçevesi -->
-                        <div class="aspect-video w-full rounded-2xl overflow-hidden shadow-lg bg-slate-900 border border-slate-200">
-                            <iframe id="video-iframe" class="w-full h-full" src="" title="Konu Anlatım Videosu" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            <div class="flex flex-wrap justify-center gap-4">
+                                <a id="youtube-search-link" href="https://www.youtube.com" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white font-black px-7 py-4 rounded-2xl shadow-lg transition flex items-center gap-2 text-base">
+                                    <span>🎬</span> YouTube'da Konu Anlatımını İzle
+                                </a>
+                                <a href="https://www.eba.gov.tr/" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-7 py-4 rounded-2xl shadow-lg transition flex items-center gap-2 text-base">
+                                    <span>🇹🇷</span> EBA Ders Videolarını Aç
+                                </a>
+                            </div>
                         </div>
 
                         <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-3 text-sm">
-                            <p class="text-slate-600 font-semibold">💡 Video açılmazsa veya farklı hocalardan dinlemek istersen sağ üstteki butondan dersin tüm videolarına ulaşabilirsin.</p>
-                            <button onclick="addScore(5); alert('Video izleme bonusu: +5 Puan eklendi!')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-extrabold px-4 py-2 rounded-xl transition">
+                            <p class="text-slate-600 font-semibold">🌟 Videoyu izledikten sonra puanını almayı unutma!</p>
+                            <button onclick="addScore(5); alert('Harika! Video izleme bonusu: +5 Puan eklendi!')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl transition shadow-sm">
                                 ⭐ Dersi İzledim (+5 Puan Al)
                             </button>
                         </div>
@@ -1136,12 +1141,10 @@
             document.getElementById('unit-tip').innerText = unit.tip;
             document.getElementById('unit-example').innerText = unit.example;
 
-            // Video sekmesini o derse ve üniteye göre güncelle
             const cleanTopic = unit.title.replace(/^\d+\.\s*Ünite:\s*/i, '').replace(/^Unit\s*\d+:\s*/i, '');
             const searchQuery = encodeURIComponent(`${currentGrade}. sınıf ${currentSubject} ${cleanTopic} konu anlatımı`);
             document.getElementById('video-title').innerText = `${currentGrade}. Sınıf ${currentSubject} - ${cleanTopic}`;
             document.getElementById('youtube-search-link').href = `https://www.youtube.com/results?search_query=${searchQuery}`;
-            document.getElementById('video-iframe').src = `https://www.youtube.com/embed?listType=search&list=${searchQuery}`;
         }
 
         function setWorkspaceTab(tabName) {
@@ -1162,7 +1165,6 @@
             activeTab.className = "ws-tab bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-sm transition shadow-sm";
         }
 
-        // --- OYUN 1: QUIZ ---
         function loadQuiz() {
             const questions = curriculumData[currentGrade][currentSubject].quiz;
             const qObj = questions[quizIndex];
@@ -1201,7 +1203,6 @@
             loadQuiz();
         }
 
-        // --- OYUN 2: EŞLEŞTİRME ---
         function initMatchGame() {
             const pairs = curriculumData[currentGrade][currentSubject].matches;
             selectedLeft = null;
@@ -1262,7 +1263,6 @@
             }
         }
 
-        // --- OYUN 3: DOĞRU / YANLIŞ ---
         function loadTF() {
             const list = curriculumData[currentGrade][currentSubject].tf;
             document.getElementById('tf-statement').innerText = list[tfIndex].s;
@@ -1287,13 +1287,11 @@
         }
 
         function backToSubjects() {
-            document.getElementById('video-iframe').src = "";
             document.getElementById('lesson-workspace').classList.add('hidden');
             document.getElementById('subjects-section').classList.remove('hidden');
         }
 
         function goHome() {
-            document.getElementById('video-iframe').src = "";
             document.getElementById('subjects-section').classList.add('hidden');
             document.getElementById('lesson-workspace').classList.add('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
